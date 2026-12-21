@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
+  Home,
   MapPin,
   Search,
   User,
@@ -185,6 +186,15 @@ export default function App() {
             >
               <Menu size={21} />
             </button>
+            <button
+              type="button"
+              className="header-action-pill"
+              aria-label="Home"
+              onClick={() => scrollToSection('top')}
+            >
+              <Home size={17} />
+              <span className="header-btn-label">Home</span>
+            </button>
             <a
               href={BRAND_INFO.instagramUrl}
               target="_blank"
@@ -208,6 +218,13 @@ export default function App() {
           {/* Center Navigation + Centered Logo */}
           <nav className="desktop-nav-center" aria-label="Primary navigation">
             <div className="nav-group">
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => scrollToSection('top')}
+              >
+                HOME
+              </button>
               <button
                 type="button"
                 className="nav-link"
@@ -291,11 +308,12 @@ export default function App() {
             </button>
             <button
               type="button"
-              className="icon-btn"
-              aria-label="Inquiry Tray"
+              className="header-action-pill"
+              aria-label="Cart"
               onClick={() => setBagOpen(true)}
             >
-              <ShoppingBag size={19} />
+              <ShoppingBag size={17} />
+              <span className="header-btn-label">Cart</span>
               <span className="badge-count">{bagItems.length}</span>
             </button>
           </div>
@@ -884,6 +902,12 @@ export default function App() {
             <div className="mobile-drawer-links">
               <button
                 type="button"
+                onClick={() => scrollToSection('top')}
+              >
+                Home
+              </button>
+              <button
+                type="button"
                 onClick={() => scrollToSection('collection', 'All')}
               >
                 All Inventory
@@ -1088,7 +1112,7 @@ export default function App() {
                     className="btn-pill-primary"
                     onClick={() => addToInquiryBag(selectedProduct)}
                   >
-                    Add to Inquiry Tray
+                    Add to Cart
                   </button>
                   <a
                     href={BRAND_INFO.instagramUrl}
@@ -1204,13 +1228,13 @@ export default function App() {
                 marginBottom: '0.75rem',
               }}
             >
-              Your Inquiry Tray ({bagItems.length})
+              Your Cart ({bagItems.length})
             </h3>
             {bagItems.length === 0 ? (
               <p style={{ fontSize: '0.88rem', color: '#5a544a' }}>
-                Your inquiry tray is currently empty. Select any grillz, watch,
-                ring, or bracelet to request a bespoke quote or showroom viewing
-                at 1 Warstone Lane.
+                Your cart is currently empty. Select any grillz, watch,
+                ring, or bracelet to add it and request a quote or showroom
+                viewing at 1 Warstone Lane.
               </p>
             ) : (
               <div style={{ display: 'grid', gap: '0.85rem' }}>
