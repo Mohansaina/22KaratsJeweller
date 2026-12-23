@@ -29,7 +29,7 @@ export default function GrillzBuilderPage() {
     'T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3',
   ]);
   const [activePreset, setActivePreset] = useState('top-6');
-  const [metalId, setMetalId] = useState('14k-yellow');
+  const [metalId, setMetalId] = useState('14ct-yellow');
   const [styleId, setStyleId] = useState('solid-classic');
   const [finishId, setFinishId] = useState('high-polish');
   const [stoneId, setStoneId] = useState('none');

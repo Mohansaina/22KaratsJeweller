@@ -21,7 +21,7 @@ export const SERVICE_PILLARS = [
     badge: 'Specialist',
     title: 'Custom Fitted Grillz',
     caption:
-      'Precision-moulded 925 silver and 10K, 14K, 18K & 22K gold grillz—from classic open-face frames to full VVS bust-down sets.',
+      'Precision-moulded 9ct, 14ct, 18ct & 22ct gold grillz—from classic open-face frames to full VVS bust-down sets.',
     mediaType: 'image',
     image: '/22karats/542571208_17847616800557179_6162949729067637278_n.jpg',
   },

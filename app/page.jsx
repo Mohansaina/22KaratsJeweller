@@ -120,7 +120,7 @@ export default function HomePage() {
           </p>
           <h1 className="hero-title">Custom Fitted Grillz Specialist</h1>
           <p className="hero-subtitle">
-            925 Silver &amp; 10K, 14K, 18K Gold • Open Face, Solid &amp; VVS
+            9ct, 14ct, 18ct &amp; 22ct Gold • Open Face, Solid &amp; VVS
             Bust-Down • 1 Warstone Lane
           </p>
           <div className="hero-actions">
@@ -150,8 +150,8 @@ export default function HomePage() {
             </h2>
             <p>
               Select individual top or bottom teeth on our interactive dental
-              diagram, pick from 925 Silver or 10K, 14K &amp; 18K Yellow, White
-              or Rose Gold, choose Solid, Open Face, Deep Cut, or VVS Bust-Down
+              diagram, pick from 9ct, 14ct, 18ct &amp; 22ct Yellow, White or
+              Rose Gold, choose Solid, Open Face, Deep Cut, or VVS Bust-Down
               settings, and see live pricing immediately.
             </p>
             <div className="grillz-banner-actions">
@@ -270,8 +270,8 @@ export default function HomePage() {
             <p>
               Every set of <strong>22 KARATS</strong> custom grillz is cast,
               hand-finished, and fitted in Birmingham’s Jewellery Quarter—from
-              clean 925 silver and 18K open-face caps to full VVS bust-down
-              sets.
+              clean 9ct, 14ct, 18ct &amp; 22ct gold open-face caps to full VVS
+              bust-down sets.
             </p>
             <p>
               Visit our showroom at <strong>1 Warstone Lane</strong> for an
