@@ -126,15 +126,64 @@ export default function GrillzBuilderPage() {
     );
   };
 
+  const getAnatomicalToothPath = (tooth, inset = 0) => {
+    const x = tooth.x + inset;
+    const y = tooth.y + inset;
+    const w = Math.max(8, tooth.w - inset * 2);
+    const h = Math.max(10, tooth.h - inset * 2);
+    const cx = x + w / 2;
+    const r = x + w;
+    const b = y + h;
+    const isCanine = tooth.type === 'canine';
+    const isMolar = tooth.type === 'molar' || tooth.type === 'premolar';
+
+    if (tooth.arch === 'top') {
+      const gumDip = inset > 0 ? 4 : 7;
+      const taper = isCanine ? w * 0.16 : w * 0.09;
+      const tipDrop = isCanine ? (inset > 0 ? 2 : 5) : 0;
+      const incisalCurve = isMolar ? 2 : 3;
+
+      return [
+        `M ${x + 2} ${y + gumDip}`,
+        `Q ${cx} ${y - gumDip * 0.55} ${r - 2} ${y + gumDip}`,
+        `C ${r + 1} ${y + h * 0.48} ${r - taper * 0.4} ${b - 6} ${r - taper} ${b - 2}`,
+        isCanine
+          ? `Q ${cx + w * 0.18} ${b + 1} ${cx} ${b + tipDrop} Q ${cx - w * 0.18} ${b + 1} ${x + taper} ${b - 2}`
+          : `Q ${cx} ${b + incisalCurve} ${x + taper} ${b - 2}`,
+        `C ${x + taper * 0.4} ${b - 6} ${x - 1} ${y + h * 0.48} ${x + 2} ${y + gumDip}`,
+        'Z',
+      ].join(' ');
+    }
+
+    // Bottom arch: biting edge at top, scalloped gum collar at bottom
+    const gumDip = inset > 0 ? 4 : 7;
+    const taper = isCanine ? w * 0.15 : w * 0.08;
+    const tipRise = isCanine ? (inset > 0 ? 2 : 4) : 0;
+
+    return [
+      `M ${x + taper} ${y + 2}`,
+      isCanine
+        ? `Q ${cx - w * 0.18} ${y - 1} ${cx} ${y - tipRise} Q ${cx + w * 0.18} ${y - 1} ${r - taper} ${y + 2}`
+        : `Q ${cx} ${y - 2} ${r - taper} ${y + 2}`,
+      `C ${r - taper * 0.4} ${y + 6} ${r + 1} ${y + h * 0.52} ${r - 2} ${b - gumDip}`,
+      `Q ${cx} ${b + gumDip * 0.55} ${x + 2} ${b - gumDip}`,
+      `C ${x - 1} ${y + h * 0.52} ${x + taper * 0.4} ${y + 6} ${x + taper} ${y + 2}`,
+      'Z',
+    ].join(' ');
+  };
+
   const renderToothSvg = (tooth) => {
     const isSelected = selectedTeeth.includes(tooth.id);
-    const fill = isSelected ? pricing.metal.previewFill : '#faf7f2';
-    const stroke = isSelected ? pricing.metal.previewStroke : '#cbbba3';
+    const fill = isSelected ? 'url(#grillzMetalGrad)' : 'url(#naturalToothGrad)';
+    const stroke = isSelected ? pricing.metal.previewStroke : '#8f8578';
     const isOpenFace = isSelected && styleId === 'open-face';
     const isDeepCut = isSelected && styleId === 'deep-cut';
     const isDiamondCut = isSelected && styleId === 'diamond-cut';
     const isIced =
       isSelected && (styleId === 'iced-out' || pricing.stone.id !== 'none');
+
+    const outerPath = getAnatomicalToothPath(tooth, 0);
+    const innerPath = getAnatomicalToothPath(tooth, 4.5);
 
     return (
       <g
@@ -152,26 +201,31 @@ export default function GrillzBuilderPage() {
         }}
         style={{ cursor: 'pointer', outline: 'none' }}
       >
-        <rect
-          x={tooth.x}
-          y={tooth.y}
-          width={tooth.w}
-          height={tooth.h}
-          rx={tooth.r}
+        <path
+          d={outerPath}
           fill={fill}
           stroke={stroke}
-          strokeWidth={isSelected ? 2.2 : 1.3}
+          strokeWidth={isSelected ? 2 : 1.1}
+          filter={isSelected ? 'url(#toothGlow)' : undefined}
         />
 
-        {/* Open-face window cutout */}
+        {/* Specular vertical crown highlight for realistic 3D polish */}
+        {isSelected && !isOpenFace && (
+          <path
+            d={`M ${tooth.x + tooth.w * 0.34} ${tooth.y + 8} Q ${tooth.x + tooth.w * 0.42} ${tooth.y + tooth.h * 0.5} ${tooth.x + tooth.w * 0.36} ${tooth.y + tooth.h - 9}`}
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeOpacity="0.55"
+          />
+        )}
+
+        {/* Anatomical Open-face window cutout */}
         {isOpenFace && (
-          <rect
-            x={tooth.x + 5}
-            y={tooth.y + 6}
-            width={tooth.w - 10}
-            height={tooth.h - 12}
-            rx={4}
-            fill="#faf7f2"
+          <path
+            d={innerPath}
+            fill="url(#naturalToothGrad)"
             stroke={stroke}
             strokeWidth={1.2}
           />
@@ -180,12 +234,12 @@ export default function GrillzBuilderPage() {
         {/* Deep-cut horizontal bar */}
         {isDeepCut && (
           <line
-            x1={tooth.x + 3}
+            x1={tooth.x + 4}
             y1={tooth.y + tooth.h / 2}
-            x2={tooth.x + tooth.w - 3}
+            x2={tooth.x + tooth.w - 4}
             y2={tooth.y + tooth.h / 2}
             stroke={stroke}
-            strokeWidth={2}
+            strokeWidth={2.2}
           />
         )}
 
@@ -193,19 +247,19 @@ export default function GrillzBuilderPage() {
         {isDiamondCut && (
           <>
             <line
-              x1={tooth.x + 5}
-              y1={tooth.y + 6}
-              x2={tooth.x + tooth.w - 5}
-              y2={tooth.y + tooth.h - 6}
+              x1={tooth.x + 6}
+              y1={tooth.y + 8}
+              x2={tooth.x + tooth.w - 6}
+              y2={tooth.y + tooth.h - 8}
               stroke="#ffffff"
               strokeWidth={1.2}
               strokeOpacity={0.85}
             />
             <line
-              x1={tooth.x + tooth.w - 5}
-              y1={tooth.y + 6}
-              x2={tooth.x + 5}
-              y2={tooth.y + tooth.h - 6}
+              x1={tooth.x + tooth.w - 6}
+              y1={tooth.y + 8}
+              x2={tooth.x + 6}
+              y2={tooth.y + tooth.h - 8}
               stroke="#ffffff"
               strokeWidth={1.2}
               strokeOpacity={0.85}
@@ -216,21 +270,21 @@ export default function GrillzBuilderPage() {
         {/* Iced-out diamond pavé dots */}
         {isIced && !isOpenFace && (
           <>
-            <circle cx={tooth.x + tooth.w * 0.32} cy={tooth.y + tooth.h * 0.3} r={2} fill="#ffffff" />
-            <circle cx={tooth.x + tooth.w * 0.68} cy={tooth.y + tooth.h * 0.3} r={2} fill="#ffffff" />
+            <circle cx={tooth.x + tooth.w * 0.34} cy={tooth.y + tooth.h * 0.32} r={1.9} fill="#ffffff" />
+            <circle cx={tooth.x + tooth.w * 0.66} cy={tooth.y + tooth.h * 0.32} r={1.9} fill="#ffffff" />
             <circle cx={tooth.x + tooth.w * 0.5} cy={tooth.y + tooth.h * 0.52} r={2.2} fill="#ffffff" />
-            <circle cx={tooth.x + tooth.w * 0.32} cy={tooth.y + tooth.h * 0.72} r={2} fill="#ffffff" />
-            <circle cx={tooth.x + tooth.w * 0.68} cy={tooth.y + tooth.h * 0.72} r={2} fill="#ffffff" />
+            <circle cx={tooth.x + tooth.w * 0.34} cy={tooth.y + tooth.h * 0.72} r={1.9} fill="#ffffff" />
+            <circle cx={tooth.x + tooth.w * 0.66} cy={tooth.y + tooth.h * 0.72} r={1.9} fill="#ffffff" />
           </>
         )}
 
         <text
           x={tooth.x + tooth.w / 2}
-          y={tooth.arch === 'top' ? tooth.y - 7 : tooth.y + tooth.h + 13}
+          y={tooth.arch === 'top' ? tooth.y - 8 : tooth.y + tooth.h + 14}
           textAnchor="middle"
           fontSize="8.5"
           fontWeight={isSelected ? '700' : '500'}
-          fill={isSelected ? '#cfa75e' : '#8b8173'}
+          fill={isSelected ? '#e5c787' : '#8b8173'}
         >
           {tooth.shortLabel}
         </text>
@@ -283,20 +337,35 @@ export default function GrillzBuilderPage() {
                   role="group"
                   aria-label="Interactive Upper and Lower Dental Arch"
                 >
-                  {/* Soft gum-line guides */}
+                  <defs>
+                    <linearGradient id="grillzMetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+                      <stop offset="28%" stopColor={pricing.metal.previewFill} />
+                      <stop offset="65%" stopColor={pricing.metal.previewFill} />
+                      <stop offset="100%" stopColor={pricing.metal.previewStroke} />
+                    </linearGradient>
+                    <linearGradient id="naturalToothGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#e8e2d7" />
+                      <stop offset="55%" stopColor="#faf7f2" />
+                      <stop offset="100%" stopColor="#d8d0c3" />
+                    </linearGradient>
+                    <filter id="toothGlow" x="-15%" y="-15%" width="130%" height="130%">
+                      <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#000000" floodOpacity="0.55" />
+                    </filter>
+                  </defs>
+
+                  {/* Dark 3D-printed dental mould arches */}
                   <path
-                    d="M 32 145 Q 206 32 380 145"
-                    fill="none"
-                    stroke="#3a2f26"
+                    d="M 28 122 Q 206 30 384 122 L 382 150 Q 206 72 30 150 Z"
+                    fill="#1a1816"
+                    stroke="#2d2924"
                     strokeWidth="1.2"
-                    strokeDasharray="4 4"
                   />
                   <path
-                    d="M 34 176 Q 206 286 378 176"
-                    fill="none"
-                    stroke="#3a2f26"
+                    d="M 30 170 Q 206 244 382 170 L 384 198 Q 206 284 28 198 Z"
+                    fill="#1a1816"
+                    stroke="#2d2924"
                     strokeWidth="1.2"
-                    strokeDasharray="4 4"
                   />
 
                   <text
