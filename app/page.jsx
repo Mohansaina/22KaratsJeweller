@@ -222,6 +222,85 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ==================== CUSTOM ENGAGEMENT, WEDDING & EARRINGS ==================== */}
+      <section id="bespoke-fine" className="experiences-section">
+        <div className="experiences-container">
+          <div className="experiences-header">
+            <p className="hero-eyebrow" style={{ color: '#e5c787' }}>
+              Bespoke Fine Jewellery
+            </p>
+            <h2 className="section-serif-heading">
+              Custom Engagement Rings, Wedding Bands &amp; Earrings
+            </h2>
+          </div>
+
+          <div className="experiences-grid">
+            <div className="experience-card">
+              <div className="experience-media">
+                <MediaRenderer
+                  mediaType="video"
+                  src="/22karats/AQOaoM7wVCP3IOOJ5GDCcFy22q5D2kPXUikESsD7RPW9adCzQQsLORVDR-QZMbvFnP6-QkW6cJbntBOOawkKptDUGLshY-L9iT90Rfg.mp4"
+                  alt="Custom Engagement Rings"
+                />
+                <span className="experience-eyebrow">Custom Made</span>
+              </div>
+              <div className="experience-body">
+                <h3>Engagement Rings</h3>
+                <p>
+                  Choose your diamond cut, carat weight, 9ct/14ct/18ct gold or
+                  Platinum 950, and bespoke setting style.
+                </p>
+                <Link href="/bespoke-builder" className="experience-cta">
+                  <span>Customize Engagement Ring</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="experience-card">
+              <div className="experience-media">
+                <MediaRenderer
+                  mediaType="image"
+                  src="/22karats/755878803_17895985695557179_7633978721630560617_n.jpg"
+                  alt="Custom Wedding Bands"
+                />
+                <span className="experience-eyebrow">Custom Made</span>
+              </div>
+              <div className="experience-body">
+                <h3>Wedding Bands</h3>
+                <p>
+                  Full eternity, half eternity, or classic court bands tailored
+                  to your exact width, metal, and UK size.
+                </p>
+                <Link href="/bespoke-builder" className="experience-cta">
+                  <span>Customize Wedding Band</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="experience-card">
+              <div className="experience-media">
+                <MediaRenderer
+                  mediaType="image"
+                  src="/humpimages/855110226_122212664498455623_242799398852865322_n.jpg"
+                  alt="Custom Earrings"
+                />
+                <span className="experience-eyebrow">Custom Made</span>
+              </div>
+              <div className="experience-body">
+                <h3>Custom Earrings</h3>
+                <p>
+                  Bespoke diamond studs, halo studs, and huggie hoops crafted
+                  with natural, lab-grown, or moissanite stones.
+                </p>
+                <Link href="/bespoke-builder" className="experience-cta">
+                  <span>Customize Earrings</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ==================== HOW CUSTOM GRILLZ WORK ==================== */}
       <section id="how-it-works" className="how-it-works-strip">
         <div className="how-it-works-inner">

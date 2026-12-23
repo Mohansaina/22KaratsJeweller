@@ -120,13 +120,14 @@ export function SiteHeader({
               >
                 GRILLZ BUILDER
               </Link>
-              <button
-                type="button"
-                className="nav-link"
-                onClick={() => navigateToSection('grillz-collection')}
+              <Link
+                href="/bespoke-builder"
+                className={`nav-link ${
+                  pathname === '/bespoke-builder' ? 'nav-link-active' : ''
+                }`}
               >
-                GRILLZ GALLERY
-              </button>
+                BESPOKE FINE
+              </Link>
             </div>
 
             <a
@@ -270,6 +271,12 @@ export function SiteHeader({
               >
                 Custom Grillz Builder
               </Link>
+              <Link
+                href="/bespoke-builder"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Custom Rings &amp; Earrings
+              </Link>
               <button
                 type="button"
                 onClick={() => navigateToSection('grillz-collection')}
@@ -339,19 +346,21 @@ export function SiteFooter() {
         </div>
 
         <div className="footer-col">
-          <h4>Custom Grillz</h4>
+          <h4>Custom Builders</h4>
           <ul>
             <li>
               <Link href="/grillz-builder">Custom Grillz Builder</Link>
+            </li>
+            <li>
+              <Link href="/bespoke-builder">
+                Custom Engagement, Wedding &amp; Earrings
+              </Link>
             </li>
             <li>
               <Link href="/#grillz-collection">Grillz Gallery</Link>
             </li>
             <li>
               <Link href="/#how-it-works">How It Works</Link>
-            </li>
-            <li>
-              <Link href="/#buy-sell-trade">1 Warstone Lane Fittings</Link>
             </li>
           </ul>
         </div>
@@ -646,14 +655,18 @@ export function GlobalModals() {
                             flexDirection: 'column',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: '0.66rem',
+                            fontSize: '0.62rem',
                             fontWeight: 600,
                             flexShrink: 0,
                             border: '1px solid #cfa75e',
                           }}
                         >
                           <span>22K</span>
-                          <span>GRILLZ</span>
+                          <span>
+                            {item.id.startsWith('custom-bespoke-')
+                              ? 'BESPOKE'
+                              : 'GRILLZ'}
+                          </span>
                         </div>
                       ) : (
                         <MediaRenderer
@@ -685,7 +698,11 @@ export function GlobalModals() {
                             }}
                           >
                             <div>
-                              <strong>Teeth:</strong>{' '}
+                              <strong>
+                                {item.id.startsWith('custom-bespoke-')
+                                  ? 'Spec:'
+                                  : 'Teeth:'}
+                              </strong>{' '}
                               {item.customSpecs.teethSummary} (
                               {item.customSpecs.toothIds.join(', ')})
                             </div>
