@@ -4,10 +4,6 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Sparkles,
-  ShieldCheck,
-  Package,
-  Gem,
   RotateCcw,
 } from 'lucide-react';
 import {
@@ -714,9 +710,6 @@ export default function GrillzBuilderPage() {
           </div>
           <div className="how-grid">
             <div className="how-card">
-              <div className="how-icon">
-                <Sparkles size={20} />
-              </div>
               <div className="how-step-num">01</div>
               <h4>Design Online</h4>
               <p>
@@ -725,9 +718,6 @@ export default function GrillzBuilderPage() {
               </p>
             </div>
             <div className="how-card">
-              <div className="how-icon">
-                <Package size={20} />
-              </div>
               <div className="how-step-num">02</div>
               <h4>Receive Mold Kit &amp; Return</h4>
               <p>
@@ -736,9 +726,6 @@ export default function GrillzBuilderPage() {
               </p>
             </div>
             <div className="how-card">
-              <div className="how-icon">
-                <Gem size={20} />
-              </div>
               <div className="how-step-num">03</div>
               <h4>Handcrafted &amp; Shipped</h4>
               <p>

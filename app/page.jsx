@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Heart, X, Sparkles, Package, Gem } from 'lucide-react';
+import { Heart, X } from 'lucide-react';
 import {
   HERO_VIDEO,
   BRAND_INFO,
@@ -59,8 +59,6 @@ export default function HomePage() {
             src={item.image}
             alt={item.title}
           />
-          <span className="style-tag">{item.styleCode}</span>
-          <span className="availability-badge badge-custom">Custom Made</span>
           <button
             type="button"
             className={`wishlist-float-btn ${isSaved ? 'saved' : ''}`}
@@ -144,9 +142,9 @@ export default function HomePage() {
       <section className="grillz-banner-section">
         <div className="grillz-banner-inner">
           <div className="grillz-banner-content">
-            <span className="grillz-banner-badge">
-              <Sparkles size={13} /> Interactive Configurator
-            </span>
+            <p className="hero-eyebrow" style={{ color: '#e5c787', marginBottom: '0.6rem' }}>
+              Bespoke Grillz Configurator
+            </p>
             <h2 className="section-serif-heading" style={{ color: '#f4ede2' }}>
               Build Your Custom Grillz Online
             </h2>
@@ -235,9 +233,6 @@ export default function HomePage() {
           </div>
           <div className="how-grid">
             <div className="how-card">
-              <div className="how-icon">
-                <Sparkles size={20} />
-              </div>
               <div className="how-step-num">01</div>
               <h4>Design Online</h4>
               <p>
@@ -246,9 +241,6 @@ export default function HomePage() {
               </p>
             </div>
             <div className="how-card">
-              <div className="how-icon">
-                <Package size={20} />
-              </div>
               <div className="how-step-num">02</div>
               <h4>Receive Mold Kit &amp; Return</h4>
               <p>
@@ -257,9 +249,6 @@ export default function HomePage() {
               </p>
             </div>
             <div className="how-card">
-              <div className="how-icon">
-                <Gem size={20} />
-              </div>
               <div className="how-step-num">03</div>
               <h4>Handcrafted &amp; Shipped</h4>
               <p>

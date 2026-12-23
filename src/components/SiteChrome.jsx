@@ -12,7 +12,6 @@ import {
   Menu,
   X,
   Mail,
-  Sparkles,
   Check,
 } from 'lucide-react';
 import { BRAND_INFO, LOGO_IMAGE } from '../data/inventory';
@@ -442,15 +441,6 @@ export function SiteFooter() {
                 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
               </svg>
             </a>
-            <button
-              type="button"
-              className="social-pill"
-              style={{ border: 'none', cursor: 'pointer' }}
-              aria-label="Send Enquiry"
-              onClick={() => setAppointmentOpen(true)}
-            >
-              <Sparkles size={16} />
-            </button>
           </div>
         </div>
       </div>
