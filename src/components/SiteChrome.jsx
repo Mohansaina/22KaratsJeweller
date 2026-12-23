@@ -92,7 +92,7 @@ export function SiteHeader({
               href={BRAND_INFO.instagramUrl}
               target="_blank"
               rel="noreferrer"
-              className="icon-btn"
+              className="icon-btn mobile-hide-icon"
               aria-label="22 KARATS Location & Instagram"
               title="1 Warstone Lane, Jewellery Quarter, Birmingham • @22.karats"
             >
