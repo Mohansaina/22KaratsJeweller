@@ -126,64 +126,84 @@ export default function GrillzBuilderPage() {
     );
   };
 
-  const getAnatomicalToothPath = (tooth, inset = 0) => {
-    const x = tooth.x + inset;
-    const y = tooth.y + inset;
-    const w = Math.max(8, tooth.w - inset * 2);
-    const h = Math.max(10, tooth.h - inset * 2);
+  const PHOTO_TOOTH_MAP = {
+    'T-R5': { x: 42, y: 147, w: 11, h: 29, arch: 'top', type: 'molar' },
+    'T-R4': { x: 53, y: 143, w: 14, h: 35, arch: 'top', type: 'premolar' },
+    'T-R3': { x: 67, y: 136, w: 22, h: 50, arch: 'top', type: 'canine' },
+    'T-R2': { x: 90, y: 137, w: 26, h: 44, arch: 'top', type: 'incisor' },
+    'T-R1': { x: 117, y: 133, w: 32, h: 48, arch: 'top', type: 'central' },
+    'T-L1': { x: 151, y: 133, w: 32, h: 48, arch: 'top', type: 'central' },
+    'T-L2': { x: 184, y: 137, w: 26, h: 44, arch: 'top', type: 'incisor' },
+    'T-L3': { x: 211, y: 136, w: 22, h: 50, arch: 'top', type: 'canine' },
+    'T-L4': { x: 233, y: 143, w: 14, h: 35, arch: 'top', type: 'premolar' },
+    'T-L5': { x: 247, y: 147, w: 11, h: 29, arch: 'top', type: 'molar' },
+
+    'B-R5': { x: 56, y: 223, w: 13, h: 29, arch: 'bottom', type: 'molar' },
+    'B-R4': { x: 69, y: 223, w: 16, h: 35, arch: 'bottom', type: 'premolar' },
+    'B-R3': { x: 86, y: 223, w: 22, h: 44, arch: 'bottom', type: 'canine' },
+    'B-R2': { x: 109, y: 224, w: 20, h: 45, arch: 'bottom', type: 'incisor' },
+    'B-R1': { x: 130, y: 225, w: 19, h: 46, arch: 'bottom', type: 'central' },
+    'B-L1': { x: 151, y: 225, w: 19, h: 46, arch: 'bottom', type: 'central' },
+    'B-L2': { x: 171, y: 224, w: 20, h: 45, arch: 'bottom', type: 'incisor' },
+    'B-L3': { x: 192, y: 223, w: 22, h: 44, arch: 'bottom', type: 'canine' },
+    'B-L4': { x: 215, y: 223, w: 16, h: 35, arch: 'bottom', type: 'premolar' },
+    'B-L5': { x: 231, y: 223, w: 13, h: 29, arch: 'bottom', type: 'molar' },
+  };
+
+  const getAnatomicalToothPath = (box, inset = 0) => {
+    const x = box.x + inset;
+    const y = box.y + inset;
+    const w = Math.max(6, box.w - inset * 2);
+    const h = Math.max(8, box.h - inset * 2);
     const cx = x + w / 2;
     const r = x + w;
     const b = y + h;
-    const isCanine = tooth.type === 'canine';
-    const isMolar = tooth.type === 'molar' || tooth.type === 'premolar';
+    const isCanine = box.type === 'canine';
 
-    if (tooth.arch === 'top') {
-      const gumDip = inset > 0 ? 4 : 7;
-      const taper = isCanine ? w * 0.16 : w * 0.09;
-      const tipDrop = isCanine ? (inset > 0 ? 2 : 5) : 0;
-      const incisalCurve = isMolar ? 2 : 3;
+    if (box.arch === 'top') {
+      const gumDip = inset > 0 ? 3 : 6;
+      const taper = isCanine ? w * 0.16 : w * 0.08;
+      const tipDrop = isCanine ? (inset > 0 ? 1.5 : 4) : 0;
 
       return [
-        `M ${x + 2} ${y + gumDip}`,
-        `Q ${cx} ${y - gumDip * 0.55} ${r - 2} ${y + gumDip}`,
-        `C ${r + 1} ${y + h * 0.48} ${r - taper * 0.4} ${b - 6} ${r - taper} ${b - 2}`,
+        `M ${x + 1.5} ${y + gumDip}`,
+        `Q ${cx} ${y - gumDip * 0.45} ${r - 1.5} ${y + gumDip}`,
+        `C ${r + 0.5} ${y + h * 0.5} ${r - taper * 0.4} ${b - 4} ${r - taper} ${b - 1.5}`,
         isCanine
-          ? `Q ${cx + w * 0.18} ${b + 1} ${cx} ${b + tipDrop} Q ${cx - w * 0.18} ${b + 1} ${x + taper} ${b - 2}`
-          : `Q ${cx} ${b + incisalCurve} ${x + taper} ${b - 2}`,
-        `C ${x + taper * 0.4} ${b - 6} ${x - 1} ${y + h * 0.48} ${x + 2} ${y + gumDip}`,
+          ? `Q ${cx + w * 0.16} ${b + 1} ${cx} ${b + tipDrop} Q ${cx - w * 0.16} ${b + 1} ${x + taper} ${b - 1.5}`
+          : `Q ${cx} ${b + 2} ${x + taper} ${b - 1.5}`,
+        `C ${x + taper * 0.4} ${b - 4} ${x - 0.5} ${y + h * 0.5} ${x + 1.5} ${y + gumDip}`,
         'Z',
       ].join(' ');
     }
 
-    // Bottom arch: biting edge at top, scalloped gum collar at bottom
-    const gumDip = inset > 0 ? 4 : 7;
-    const taper = isCanine ? w * 0.15 : w * 0.08;
-    const tipRise = isCanine ? (inset > 0 ? 2 : 4) : 0;
+    const gumDip = inset > 0 ? 3 : 6;
+    const taper = isCanine ? w * 0.14 : w * 0.07;
 
     return [
-      `M ${x + taper} ${y + 2}`,
-      isCanine
-        ? `Q ${cx - w * 0.18} ${y - 1} ${cx} ${y - tipRise} Q ${cx + w * 0.18} ${y - 1} ${r - taper} ${y + 2}`
-        : `Q ${cx} ${y - 2} ${r - taper} ${y + 2}`,
-      `C ${r - taper * 0.4} ${y + 6} ${r + 1} ${y + h * 0.52} ${r - 2} ${b - gumDip}`,
-      `Q ${cx} ${b + gumDip * 0.55} ${x + 2} ${b - gumDip}`,
-      `C ${x - 1} ${y + h * 0.52} ${x + taper * 0.4} ${y + 6} ${x + taper} ${y + 2}`,
+      `M ${x + taper} ${y + 1.5}`,
+      `Q ${cx} ${y - 1.5} ${r - taper} ${y + 1.5}`,
+      `C ${r - taper * 0.4} ${y + 5} ${r + 0.5} ${y + h * 0.5} ${r - 1.5} ${b - gumDip}`,
+      `Q ${cx} ${b + gumDip * 0.45} ${x + 1.5} ${b - gumDip}`,
+      `C ${x - 0.5} ${y + h * 0.5} ${x + taper * 0.4} ${y + 5} ${x + taper} ${y + 1.5}`,
       'Z',
     ].join(' ');
   };
 
   const renderToothSvg = (tooth) => {
+    const box = PHOTO_TOOTH_MAP[tooth.id];
+    if (!box) return null;
+
     const isSelected = selectedTeeth.includes(tooth.id);
-    const fill = isSelected ? 'url(#grillzMetalGrad)' : 'url(#naturalToothGrad)';
-    const stroke = isSelected ? pricing.metal.previewStroke : '#8f8578';
     const isOpenFace = isSelected && styleId === 'open-face';
     const isDeepCut = isSelected && styleId === 'deep-cut';
     const isDiamondCut = isSelected && styleId === 'diamond-cut';
     const isIced =
       isSelected && (styleId === 'iced-out' || pricing.stone.id !== 'none');
 
-    const outerPath = getAnatomicalToothPath(tooth, 0);
-    const innerPath = getAnatomicalToothPath(tooth, 4.5);
+    const outerPath = getAnatomicalToothPath(box, 0);
+    const innerPath = getAnatomicalToothPath(box, 3.5);
+    const isYellowOrRose = pricing.metal.tone === 'Yellow' || pricing.metal.tone === 'Rose';
 
     return (
       <g
@@ -201,93 +221,79 @@ export default function GrillzBuilderPage() {
         }}
         style={{ cursor: 'pointer', outline: 'none' }}
       >
+        {/* Unselected teeth get a subtle dark mask so selected grillz pop */}
         <path
           d={outerPath}
-          fill={fill}
-          stroke={stroke}
-          strokeWidth={isSelected ? 2 : 1.1}
-          filter={isSelected ? 'url(#toothGlow)' : undefined}
+          fill={
+            isSelected
+              ? isYellowOrRose
+                ? pricing.metal.previewFill
+                : 'rgba(255, 255, 255, 0.08)'
+              : 'rgba(6, 6, 6, 0.62)'
+          }
+          fillOpacity={isSelected && isYellowOrRose ? 0.52 : 1}
+          style={isSelected && isYellowOrRose ? { mixBlendMode: 'color' } : undefined}
+          stroke={isSelected ? pricing.metal.previewFill : 'rgba(207, 167, 94, 0.25)'}
+          strokeWidth={isSelected ? 1.5 : 0.6}
         />
 
-        {/* Specular vertical crown highlight for realistic 3D polish */}
-        {isSelected && !isOpenFace && (
-          <path
-            d={`M ${tooth.x + tooth.w * 0.34} ${tooth.y + 8} Q ${tooth.x + tooth.w * 0.42} ${tooth.y + tooth.h * 0.5} ${tooth.x + tooth.w * 0.36} ${tooth.y + tooth.h - 9}`}
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeOpacity="0.55"
-          />
-        )}
-
-        {/* Anatomical Open-face window cutout */}
+        {/* Open-face cutout window */}
         {isOpenFace && (
           <path
             d={innerPath}
-            fill="url(#naturalToothGrad)"
-            stroke={stroke}
-            strokeWidth={1.2}
+            fill="rgba(245, 239, 228, 0.86)"
+            stroke={pricing.metal.previewStroke}
+            strokeWidth={1.1}
           />
         )}
 
         {/* Deep-cut horizontal bar */}
         {isDeepCut && (
           <line
-            x1={tooth.x + 4}
-            y1={tooth.y + tooth.h / 2}
-            x2={tooth.x + tooth.w - 4}
-            y2={tooth.y + tooth.h / 2}
-            stroke={stroke}
-            strokeWidth={2.2}
+            x1={box.x + 2}
+            y1={box.y + box.h / 2}
+            x2={box.x + box.w - 2}
+            y2={box.y + box.h / 2}
+            stroke="#111111"
+            strokeOpacity={0.75}
+            strokeWidth={2}
           />
         )}
 
-        {/* Diamond-cut crosshatch */}
+        {/* Diamond-cut facets */}
         {isDiamondCut && (
           <>
             <line
-              x1={tooth.x + 6}
-              y1={tooth.y + 8}
-              x2={tooth.x + tooth.w - 6}
-              y2={tooth.y + tooth.h - 8}
+              x1={box.x + 4}
+              y1={box.y + 6}
+              x2={box.x + box.w - 4}
+              y2={box.y + box.h - 6}
               stroke="#ffffff"
-              strokeWidth={1.2}
-              strokeOpacity={0.85}
+              strokeWidth={1}
+              strokeOpacity={0.8}
             />
             <line
-              x1={tooth.x + tooth.w - 6}
-              y1={tooth.y + 8}
-              x2={tooth.x + 6}
-              y2={tooth.y + tooth.h - 8}
+              x1={box.x + box.w - 4}
+              y1={box.y + 6}
+              x2={box.x + 4}
+              y2={box.y + box.h - 6}
               stroke="#ffffff"
-              strokeWidth={1.2}
-              strokeOpacity={0.85}
+              strokeWidth={1}
+              strokeOpacity={0.8}
             />
           </>
         )}
 
-        {/* Iced-out diamond pavé dots */}
+        {/* Iced-out VVS diamond pavé */}
         {isIced && !isOpenFace && (
           <>
-            <circle cx={tooth.x + tooth.w * 0.34} cy={tooth.y + tooth.h * 0.32} r={1.9} fill="#ffffff" />
-            <circle cx={tooth.x + tooth.w * 0.66} cy={tooth.y + tooth.h * 0.32} r={1.9} fill="#ffffff" />
-            <circle cx={tooth.x + tooth.w * 0.5} cy={tooth.y + tooth.h * 0.52} r={2.2} fill="#ffffff" />
-            <circle cx={tooth.x + tooth.w * 0.34} cy={tooth.y + tooth.h * 0.72} r={1.9} fill="#ffffff" />
-            <circle cx={tooth.x + tooth.w * 0.66} cy={tooth.y + tooth.h * 0.72} r={1.9} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.34} cy={box.y + box.h * 0.32} r={1.6} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.66} cy={box.y + box.h * 0.32} r={1.6} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.5} cy={box.y + box.h * 0.5} r={1.9} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.34} cy={box.y + box.h * 0.68} r={1.6} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.66} cy={box.y + box.h * 0.68} r={1.6} fill="#ffffff" />
           </>
         )}
-
-        <text
-          x={tooth.x + tooth.w / 2}
-          y={tooth.arch === 'top' ? tooth.y - 8 : tooth.y + tooth.h + 14}
-          textAnchor="middle"
-          fontSize="8.5"
-          fontWeight={isSelected ? '700' : '500'}
-          fill={isSelected ? '#e5c787' : '#8b8173'}
-        >
-          {tooth.shortLabel}
-        </text>
       </g>
     );
   };
@@ -329,82 +335,69 @@ export default function GrillzBuilderPage() {
                 </div>
               </div>
 
-              {/* Interactive SVG Arch Diagram */}
+              {/* Photorealistic Dental Mould + Interactive SVG Overlay */}
               <div className="svg-arch-wrapper">
-                <svg
-                  viewBox="0 0 412 315"
-                  className="svg-arch-diagram"
-                  role="group"
-                  aria-label="Interactive Upper and Lower Dental Arch"
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '100%',
+                    aspectRatio: '3 / 4',
+                    borderRadius: '6px',
+                    overflow: 'hidden',
+                    backgroundColor: '#0a0a0a',
+                  }}
                 >
-                  <defs>
-                    <linearGradient id="grillzMetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
-                      <stop offset="28%" stopColor={pricing.metal.previewFill} />
-                      <stop offset="65%" stopColor={pricing.metal.previewFill} />
-                      <stop offset="100%" stopColor={pricing.metal.previewStroke} />
-                    </linearGradient>
-                    <linearGradient id="naturalToothGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#e8e2d7" />
-                      <stop offset="55%" stopColor="#faf7f2" />
-                      <stop offset="100%" stopColor="#d8d0c3" />
-                    </linearGradient>
-                    <filter id="toothGlow" x="-15%" y="-15%" width="130%" height="130%">
-                      <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#000000" floodOpacity="0.55" />
-                    </filter>
-                  </defs>
-
-                  {/* Dark 3D-printed dental mould arches */}
-                  <path
-                    d="M 28 122 Q 206 30 384 122 L 382 150 Q 206 72 30 150 Z"
-                    fill="#1a1816"
-                    stroke="#2d2924"
-                    strokeWidth="1.2"
+                  <img
+                    src="/media/grillz-mould-preview.jpg"
+                    alt="22 KARATS Custom Grillz on Dental Mould"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      display: 'block',
+                      userSelect: 'none',
+                    }}
                   />
-                  <path
-                    d="M 30 170 Q 206 244 382 170 L 384 198 Q 206 284 28 198 Z"
-                    fill="#1a1816"
-                    stroke="#2d2924"
-                    strokeWidth="1.2"
-                  />
-
-                  <text
-                    x="206"
-                    y="28"
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    letterSpacing="2.4"
-                    fill="#e5c787"
+                  <svg
+                    viewBox="0 0 300 400"
+                    className="svg-arch-diagram"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                    }}
+                    role="group"
+                    aria-label="Interactive Upper and Lower Dental Arch"
                   >
-                    UPPER ARCH (TOP TEETH)
-                  </text>
+                    <text
+                      x="150"
+                      y="32"
+                      textAnchor="middle"
+                      fontSize="9"
+                      letterSpacing="2.2"
+                      fill="#e5c787"
+                    >
+                      UPPER ARCH (TOP TEETH)
+                    </text>
 
-                  {TOP_TEETH.map(renderToothSvg)}
+                    {TOP_TEETH.map(renderToothSvg)}
+                    {BOTTOM_TEETH.map(renderToothSvg)}
 
-                  <line
-                    x1="34"
-                    y1="160"
-                    x2="378"
-                    y2="160"
-                    stroke="#3a332b"
-                    strokeWidth="1"
-                  />
-
-                  {BOTTOM_TEETH.map(renderToothSvg)}
-
-                  <text
-                    x="206"
-                    y="296"
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    letterSpacing="2.4"
-                    fill="#e5c787"
-                  >
-                    LOWER ARCH (BOTTOM TEETH)
-                  </text>
-                </svg>
+                    <text
+                      x="150"
+                      y="378"
+                      textAnchor="middle"
+                      fontSize="9"
+                      letterSpacing="2.2"
+                      fill="#e5c787"
+                    >
+                      LOWER ARCH (BOTTOM TEETH)
+                    </text>
+                  </svg>
+                </div>
                 <p className="svg-hint">
-                  Tap any tooth to toggle • {selectedTeeth.length} of 20 teeth
+                  Tap any tooth on the mould to toggle • {selectedTeeth.length} of 20 teeth
                   selected
                 </p>
               </div>
