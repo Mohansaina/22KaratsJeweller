@@ -2639,3 +2639,145 @@ body,
     max-width: 300px;
   }
 }
+
+
+/* ==================== BRAND COLOR & TYPOGRAPHY SYSTEM ==================== */
+:root {
+  --obsidian-navy: #1f1f28;
+  --slate-charcoal: #353544;
+  --champagne: #e4d9b1;
+  --champagne-light: #e4d9b1;
+  --warm-ivory: #fffdf8;
+
+  --ivory: #1f1f28;
+  --ivory-light: #1f1f28;
+  --white: #353544;
+  --espresso: #1f1f28;
+  --espresso-deep: #16161e;
+  --espresso-soft: #353544;
+  --text-dark: #fffdf8;
+  --text-muted: rgba(255, 253, 248, 0.72);
+  --border-ivory: rgba(228, 217, 177, 0.24);
+
+  --font-serif: 'Mylius', 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body,
+.app-shell,
+.experiences-section,
+.collection-section,
+.reels-section,
+.builder-hero,
+.builder-main,
+.split-section,
+.split-left {
+  background-color: #1f1f28;
+  color: #fffdf8;
+}
+
+.everyday-section,
+.heritage-section,
+.how-it-works-strip,
+.grillz-banner-section,
+.site-footer {
+  background: #181820;
+  color: #fffdf8;
+}
+
+.site-header {
+  background-color: rgba(31, 31, 40, 0.96);
+  border-bottom: 1px solid rgba(228, 217, 177, 0.22);
+}
+
+.desktop-subnav {
+  background-color: rgba(24, 24, 32, 0.98);
+  border-top: 1px solid rgba(228, 217, 177, 0.16);
+}
+
+.product-card,
+.experience-card,
+.heritage-card,
+.how-card,
+.builder-step-card,
+.builder-preview-card,
+.practical-filters-bar,
+.modal-card,
+.mobile-drawer {
+  background-color: #353544;
+  border: 1px solid rgba(228, 217, 177, 0.24);
+  color: #fffdf8;
+}
+
+.metal-card,
+.style-option-row,
+.addon-checkbox-row,
+.shape-tile,
+.metal-tile,
+.form-field,
+.header-action-pill,
+.product-quick-btn,
+.filter-pill,
+.mini-filter-pill,
+.preset-pill {
+  background-color: #272733;
+  border-color: rgba(228, 217, 177, 0.26);
+  color: #fffdf8;
+}
+
+.shape-tile.active,
+.metal-tile.active,
+.metal-card.active,
+.style-option-row.active {
+  background-color: #3f3f50;
+  border-color: #e4d9b1;
+  box-shadow: 0 0 0 1px #e4d9b1;
+}
+
+.btn-pill-primary,
+.hero-grid-btn.primary,
+.badge-count,
+.header-action-pill:hover,
+.product-quick-btn:hover,
+.filter-pill:hover,
+.filter-pill.active,
+.mini-filter-pill:hover,
+.mini-filter-pill.active,
+.preset-pill:hover,
+.preset-pill.active {
+  background-color: #e4d9b1;
+  border-color: #e4d9b1;
+  color: #1f1f28;
+}
+
+.btn-pill-primary:hover,
+.hero-grid-btn.primary:hover {
+  background-color: #fffdf8;
+  border-color: #fffdf8;
+  color: #1f1f28;
+}
+
+.nav-link-gold,
+.hero-italic-eyebrow,
+.experience-cta,
+.heritage-year,
+.step-eyebrow,
+.how-step-num,
+.preview-price-value,
+.summary-line.total {
+  color: #e4d9b1 !important;
+}
+
+.section-serif-heading,
+.hero-brand-title,
+.builder-title,
+.preview-heading,
+.product-title,
+.product-price,
+.experience-body h3,
+.heritage-title,
+.how-card h4,
+.step-title {
+  font-family: var(--font-serif);
+  color: #fffdf8 !important;
+}
