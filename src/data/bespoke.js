@@ -7,8 +7,8 @@ export const BESPOKE_CATEGORIES = [
     id: 'engagement',
     label: 'Engagement Rings',
     subtitle: 'Solitaire, Halo & Three-Stone Bespoke Settings',
-    previewImage: '/22karats/AQOaoM7wVCP3IOOJ5GDCcFy22q5D2kPXUikESsD7RPW9adCzQQsLORVDR-QZMbvFnP6-QkW6cJbntBOOawkKptDUGLshY-L9iT90Rfg.mp4',
-    previewType: 'video',
+    previewImage: '/media/engagement-ring-hero.jpg',
+    previewType: 'image',
     basePrice: 650,
   },
   {

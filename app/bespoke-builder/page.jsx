@@ -13,7 +13,7 @@ import {
   calculateBespokePrice,
 } from '../../src/data/bespoke';
 import { useStore } from '../../src/context/StoreContext';
-import MediaRenderer from '../../src/components/MediaRenderer';
+import BespokeLivePreview from '../../src/components/BespokeLivePreview';
 import { SiteHeader, SiteFooter } from '../../src/components/SiteChrome';
 
 function BespokeBuilderContent() {
@@ -156,21 +156,14 @@ function BespokeBuilderContent() {
                 </div>
               </div>
 
-              <div
-                style={{
-                  borderRadius: '6px',
-                  overflow: 'hidden',
-                  aspectRatio: '1 / 1',
-                  backgroundColor: '#050505',
-                  marginBottom: '1rem',
-                  border: '1px solid rgba(207, 167, 94, 0.25)',
-                }}
-              >
-                <MediaRenderer
-                  mediaType={pricing.category.previewType}
-                  src={pricing.category.previewImage}
-                  alt={pricing.category.label}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              <div style={{ marginBottom: '1rem' }}>
+                <BespokeLivePreview
+                  categoryId={categoryId}
+                  metalId={metalId}
+                  styleId={styleId}
+                  cutId={cutId}
+                  caratId={caratId}
+                  stoneTypeId={stoneTypeId}
                 />
               </div>
 
