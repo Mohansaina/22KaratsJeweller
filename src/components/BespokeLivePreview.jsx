@@ -1,30 +1,64 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 
 function getMetalPalette(metalId) {
   if (metalId.includes('rose')) {
-    return { light: '#fbd4c5', mid: '#df9a81', dark: '#94503a' };
+    return {
+      highlight: '#ffe5da',
+      light: '#f4c0ac',
+      mid: '#d58c73',
+      dark: '#7d402c',
+      rim: '#4f2417',
+      hallmark: 'Rose Gold',
+    };
   }
   if (metalId.includes('white') || metalId.includes('platinum')) {
-    return { light: '#ffffff', mid: '#d8dee6', dark: '#7c8591' };
+    return {
+      highlight: '#ffffff',
+      light: '#eef2f7',
+      mid: '#c6ced8',
+      dark: '#6c7582',
+      rim: '#3b414a',
+      hallmark: metalId.includes('platinum') ? 'PT950' : 'White Gold',
+    };
   }
-  // Yellow gold (9ct / 14ct / 18ct)
   if (metalId.startsWith('18ct')) {
-    return { light: '#fff0a6', mid: '#ecc14a', dark: '#8d620c' };
+    return {
+      highlight: '#fff7cc',
+      light: '#f9dc78',
+      mid: '#d9a432',
+      dark: '#7e5608',
+      rim: '#4b3103',
+      hallmark: '750 (18ct)',
+    };
   }
   if (metalId.startsWith('14ct')) {
-    return { light: '#f8e296', mid: '#e5bc5b', dark: '#946a18' };
+    return {
+      highlight: '#fff4c2',
+      light: '#f2d074',
+      mid: '#c99738',
+      dark: '#7a5410',
+      rim: '#493005',
+      hallmark: '585 (14ct)',
+    };
   }
-  return { light: '#f4df9a', mid: '#cfa75e', dark: '#8c6922' };
+  return {
+    highlight: '#faecc0',
+    light: '#e8c97b',
+    mid: '#b98d3c',
+    dark: '#6e4e15',
+    rim: '#422d09',
+    hallmark: '375 (9ct)',
+  };
 }
 
 function getStoneScale(caratId) {
-  if (caratId.startsWith('0.50')) return 0.78;
-  if (caratId.startsWith('1.00')) return 0.94;
-  if (caratId.startsWith('1.50')) return 1.08;
-  if (caratId.startsWith('2.00')) return 1.22;
-  if (caratId.startsWith('3.00')) return 1.36;
-  return 1.0;
+  if (caratId.startsWith('0.50')) return { scale: 0.78, mm: '5.1 mm' };
+  if (caratId.startsWith('1.00')) return { scale: 0.94, mm: '6.5 mm' };
+  if (caratId.startsWith('1.50')) return { scale: 1.08, mm: '7.4 mm' };
+  if (caratId.startsWith('2.00')) return { scale: 1.22, mm: '8.1 mm' };
+  if (caratId.startsWith('3.00')) return { scale: 1.34, mm: '9.2 mm' };
+  return { scale: 1.0, mm: '6.5 mm' };
 }
 
 function getBandThickness(caratId) {
@@ -36,123 +70,258 @@ function getBandThickness(caratId) {
   return 20;
 }
 
-function DiamondShape({ cx, cy, cutId, scale = 1, stoneTypeId = 'lab-diamond', isBezel = false, metalStroke = '#cfa75e' }) {
+function LuxuryDiamond({
+  cx,
+  cy,
+  cutId,
+  scale = 1,
+  stoneTypeId = 'lab-diamond',
+  metal,
+  isBezel = false,
+  prongs = true,
+}) {
   const s = scale;
-  const fillId = stoneTypeId === 'moissanite' ? 'url(#moissaniteGrad)' : 'url(#diamondGrad)';
+  const fillId = stoneTypeId === 'moissanite' ? 'url(#moissaniteSparkle)' : 'url(#diamondSparkle)';
 
-  const renderCut = () => {
+  // Prong coordinates tailored per cut
+  const getProngPoints = () => {
     switch (cutId) {
-      case 'oval':
-        return (
-          <g>
-            <ellipse cx={cx} cy={cy} rx={22 * s} ry={30 * s} fill={fillId} stroke="#c8d2de" strokeWidth={1.2} />
-            <ellipse cx={cx} cy={cy} rx={12 * s} ry={18 * s} fill="none" stroke="#ffffff" strokeOpacity={0.7} strokeWidth={0.8} />
-            <line x1={cx - 21 * s} y1={cy} x2={cx + 21 * s} y2={cy} stroke="#ffffff" strokeOpacity={0.5} strokeWidth={0.7} />
-            <line x1={cx} y1={cy - 29 * s} x2={cx} y2={cy + 29 * s} stroke="#ffffff" strokeOpacity={0.5} strokeWidth={0.7} />
-          </g>
-        );
       case 'marquise':
-        return (
-          <g>
-            <path
-              d={`M ${cx} ${cy - 36 * s} Q ${cx + 24 * s} ${cy} ${cx} ${cy + 36 * s} Q ${cx - 24 * s} ${cy} ${cx} ${cy - 36 * s} Z`}
-              fill={fillId}
-              stroke="#c8d2de"
-              strokeWidth={1.2}
-            />
-            <path
-              d={`M ${cx} ${cy - 22 * s} Q ${cx + 12 * s} ${cy} ${cx} ${cy + 22 * s} Q ${cx - 12 * s} ${cy} ${cx} ${cy - 22 * s} Z`}
-              fill="none"
-              stroke="#ffffff"
-              strokeOpacity={0.75}
-              strokeWidth={0.8}
-            />
-            <line x1={cx} y1={cy - 35 * s} x2={cx} y2={cy + 35 * s} stroke="#ffffff" strokeOpacity={0.55} strokeWidth={0.7} />
-          </g>
-        );
-      case 'emerald':
-        return (
-          <g>
-            <polygon
-              points={`${cx - 15 * s},${cy - 28 * s} ${cx + 15 * s},${cy - 28 * s} ${cx + 22 * s},${cy - 20 * s} ${cx + 22 * s},${cy + 20 * s} ${cx + 15 * s},${cy + 28 * s} ${cx - 15 * s},${cy + 28 * s} ${cx - 22 * s},${cy + 20 * s} ${cx - 22 * s},${cy - 20 * s}`}
-              fill={fillId}
-              stroke="#c8d2de"
-              strokeWidth={1.2}
-            />
-            <rect
-              x={cx - 13 * s}
-              y={cy - 18 * s}
-              width={26 * s}
-              height={36 * s}
-              fill="none"
-              stroke="#ffffff"
-              strokeOpacity={0.7}
-              strokeWidth={0.8}
-            />
-          </g>
-        );
+        return [
+          [cx, cy - 39 * s],
+          [cx, cy + 39 * s],
+          [cx - 19 * s, cy - 12 * s],
+          [cx + 19 * s, cy - 12 * s],
+          [cx - 19 * s, cy + 12 * s],
+          [cx + 19 * s, cy + 12 * s],
+        ];
       case 'pear':
-        return (
-          <g>
-            <path
-              d={`M ${cx} ${cy - 34 * s} C ${cx + 16 * s} ${cy - 10 * s} ${cx + 25 * s} ${cy + 14 * s} ${cx} ${cy + 31 * s} C ${cx - 25 * s} ${cy + 14 * s} ${cx - 16 * s} ${cy - 10 * s} ${cx} ${cy - 34 * s} Z`}
-              fill={fillId}
-              stroke="#c8d2de"
-              strokeWidth={1.2}
-            />
-            <path
-              d={`M ${cx} ${cy - 19 * s} C ${cx + 9 * s} ${cy - 3 * s} ${cx + 13 * s} ${cy + 10 * s} ${cx} ${cy + 19 * s} C ${cx - 13 * s} ${cy + 10 * s} ${cx - 9 * s} ${cy - 3 * s} ${cx} ${cy - 19 * s} Z`}
-              fill="none"
-              stroke="#ffffff"
-              strokeOpacity={0.75}
-              strokeWidth={0.8}
-            />
-          </g>
-        );
+        return [
+          [cx, cy - 36 * s],
+          [cx - 21 * s, cy + 11 * s],
+          [cx + 21 * s, cy + 11 * s],
+          [cx - 12 * s, cy + 28 * s],
+          [cx + 12 * s, cy + 28 * s],
+        ];
+      case 'emerald':
       case 'princess':
-        return (
-          <g>
-            <rect
-              x={cx - 23 * s}
-              y={cy - 23 * s}
-              width={46 * s}
-              height={46 * s}
-              rx={3}
-              fill={fillId}
-              stroke="#c8d2de"
-              strokeWidth={1.2}
-            />
-            <line x1={cx - 22 * s} y1={cy - 22 * s} x2={cx + 22 * s} y2={cy + 22 * s} stroke="#ffffff" strokeOpacity={0.65} strokeWidth={0.8} />
-            <line x1={cx + 22 * s} y1={cy - 22 * s} x2={cx - 22 * s} y2={cy + 22 * s} stroke="#ffffff" strokeOpacity={0.65} strokeWidth={0.8} />
-          </g>
-        );
+        return [
+          [cx - 22 * s, cy - 24 * s],
+          [cx + 22 * s, cy - 24 * s],
+          [cx - 22 * s, cy + 24 * s],
+          [cx + 22 * s, cy + 24 * s],
+        ];
+      case 'oval':
+        return [
+          [cx - 15 * s, cy - 23 * s],
+          [cx + 15 * s, cy - 23 * s],
+          [cx - 15 * s, cy + 23 * s],
+          [cx + 15 * s, cy + 23 * s],
+        ];
       default: // round
-        return (
-          <g>
-            <circle cx={cx} cy={cy} r={26 * s} fill={fillId} stroke="#c8d2de" strokeWidth={1.2} />
-            <circle cx={cx} cy={cy} r={14 * s} fill="none" stroke="#ffffff" strokeOpacity={0.75} strokeWidth={0.8} />
-            <line x1={cx - 25 * s} y1={cy} x2={cx + 25 * s} y2={cy} stroke="#ffffff" strokeOpacity={0.5} strokeWidth={0.7} />
-            <line x1={cx} y1={cy - 25 * s} x2={cx} y2={cy + 25 * s} stroke="#ffffff" strokeOpacity={0.5} strokeWidth={0.7} />
-            <line x1={cx - 18 * s} y1={cy - 18 * s} x2={cx + 18 * s} y2={cy + 18 * s} stroke="#ffffff" strokeOpacity={0.45} strokeWidth={0.7} />
-            <line x1={cx + 18 * s} y1={cy - 18 * s} x2={cx - 18 * s} y2={cy + 18 * s} stroke="#ffffff" strokeOpacity={0.45} strokeWidth={0.7} />
-          </g>
-        );
+        return [
+          [cx - 19 * s, cy - 19 * s],
+          [cx + 19 * s, cy - 19 * s],
+          [cx - 19 * s, cy + 19 * s],
+          [cx + 19 * s, cy + 19 * s],
+        ];
     }
   };
 
   return (
-    <g filter="url(#stoneDrop)">
+    <g filter="url(#diamondShadow)">
+      {/* Bezel Collar */}
       {isBezel && (
-        <circle
-          cx={cx}
-          cy={cy}
-          r={31 * s}
-          fill="none"
-          stroke={metalStroke}
-          strokeWidth={4.5}
-        />
+        <>
+          {cutId === 'round' && (
+            <circle cx={cx} cy={cy} r={31 * s} fill="url(#metalGrad)" stroke={metal.rim} strokeWidth="1.2" />
+          )}
+          {cutId === 'oval' && (
+            <ellipse cx={cx} cy={cy} rx={27 * s} ry={35 * s} fill="url(#metalGrad)" stroke={metal.rim} strokeWidth="1.2" />
+          )}
+          {cutId === 'marquise' && (
+            <path
+              d={`M ${cx} ${cy - 42 * s} Q ${cx + 28 * s} ${cy} ${cx} ${cy + 42 * s} Q ${cx - 28 * s} ${cy} ${cx} ${cy - 42 * s} Z`}
+              fill="url(#metalGrad)"
+              stroke={metal.rim}
+              strokeWidth="1.2"
+            />
+          )}
+          {cutId === 'pear' && (
+            <path
+              d={`M ${cx} ${cy - 39 * s} C ${cx + 19 * s} ${cy - 12 * s} ${cx + 29 * s} ${cy + 16 * s} ${cx} ${cy + 36 * s} C ${cx - 29 * s} ${cy + 16 * s} ${cx - 19 * s} ${cy - 12 * s} ${cx} ${cy - 39 * s} Z`}
+              fill="url(#metalGrad)"
+              stroke={metal.rim}
+              strokeWidth="1.2"
+            />
+          )}
+          {(cutId === 'emerald' || cutId === 'princess') && (
+            <rect
+              x={cx - 27 * s}
+              y={cy - (cutId === 'emerald' ? 32 : 27) * s}
+              width={54 * s}
+              height={(cutId === 'emerald' ? 64 : 54) * s}
+              rx={4}
+              fill="url(#metalGrad)"
+              stroke={metal.rim}
+              strokeWidth="1.2"
+            />
+          )}
+        </>
       )}
-      {renderCut()}
+
+      {/* Diamond Body & Facet Geometry */}
+      {cutId === 'round' && (
+        <g>
+          <circle cx={cx} cy={cy} r={27 * s} fill={fillId} stroke="#dce5f0" strokeWidth="1" />
+          <polygon
+            points={Array.from({ length: 8 })
+              .map((_, i) => {
+                const a = (i * Math.PI) / 4;
+                return `${cx + Math.cos(a) * 14 * s},${cy + Math.sin(a) * 14 * s}`;
+              })
+              .join(' ')}
+            fill="rgba(255,255,255,0.48)"
+            stroke="#ffffff"
+            strokeWidth="0.7"
+          />
+          {Array.from({ length: 8 }).map((_, i) => {
+            const a = (i * Math.PI) / 4;
+            const a2 = a + Math.PI / 8;
+            return (
+              <g key={i}>
+                <line
+                  x1={cx + Math.cos(a) * 14 * s}
+                  y1={cy + Math.sin(a) * 14 * s}
+                  x2={cx + Math.cos(a) * 27 * s}
+                  y2={cy + Math.sin(a) * 27 * s}
+                  stroke="#99a8ba"
+                  strokeOpacity="0.65"
+                  strokeWidth="0.75"
+                />
+                <line
+                  x1={cx + Math.cos(a) * 14 * s}
+                  y1={cy + Math.sin(a) * 14 * s}
+                  x2={cx + Math.cos(a2) * 27 * s}
+                  y2={cy + Math.sin(a2) * 27 * s}
+                  stroke="#ffffff"
+                  strokeOpacity="0.75"
+                  strokeWidth="0.7"
+                />
+              </g>
+            );
+          })}
+        </g>
+      )}
+
+      {cutId === 'oval' && (
+        <g>
+          <ellipse cx={cx} cy={cy} rx={22 * s} ry={30 * s} fill={fillId} stroke="#dce5f0" strokeWidth="1" />
+          <ellipse cx={cx} cy={cy} rx={11 * s} ry={17 * s} fill="rgba(255,255,255,0.45)" stroke="#ffffff" strokeWidth="0.75" />
+          {Array.from({ length: 8 }).map((_, i) => {
+            const a = (i * Math.PI) / 4;
+            return (
+              <line
+                key={i}
+                x1={cx + Math.cos(a) * 11 * s}
+                y1={cy + Math.sin(a) * 17 * s}
+                x2={cx + Math.cos(a) * 22 * s}
+                y2={cy + Math.sin(a) * 30 * s}
+                stroke="#95a5b8"
+                strokeOpacity="0.6"
+                strokeWidth="0.75"
+              />
+            );
+          })}
+        </g>
+      )}
+
+      {cutId === 'marquise' && (
+        <g>
+          <path
+            d={`M ${cx} ${cy - 37 * s} Q ${cx + 24 * s} ${cy} ${cx} ${cy + 37 * s} Q ${cx - 24 * s} ${cy} ${cx} ${cy - 37 * s} Z`}
+            fill={fillId}
+            stroke="#dce5f0"
+            strokeWidth="1"
+          />
+          <path
+            d={`M ${cx} ${cy - 21 * s} Q ${cx + 11 * s} ${cy} ${cx} ${cy + 21 * s} Q ${cx - 11 * s} ${cy} ${cx} ${cy - 21 * s} Z`}
+            fill="rgba(255,255,255,0.5)"
+            stroke="#ffffff"
+            strokeWidth="0.75"
+          />
+          <line x1={cx} y1={cy - 36 * s} x2={cx} y2={cy - 21 * s} stroke="#95a5b8" strokeWidth="0.8" />
+          <line x1={cx} y1={cy + 21 * s} x2={cx} y2={cy + 36 * s} stroke="#95a5b8" strokeWidth="0.8" />
+          <line x1={cx - 12 * s} y1={cy} x2={cx + 12 * s} y2={cy} stroke="#ffffff" strokeOpacity="0.7" strokeWidth="0.7" />
+          <line x1={cx - 11 * s} y1={cy - 10 * s} x2={cx - 19 * s} y2={cy - 14 * s} stroke="#95a5b8" strokeWidth="0.75" />
+          <line x1={cx + 11 * s} y1={cy - 10 * s} x2={cx + 19 * s} y2={cy - 14 * s} stroke="#95a5b8" strokeWidth="0.75" />
+          <line x1={cx - 11 * s} y1={cy + 10 * s} x2={cx - 19 * s} y2={cy + 14 * s} stroke="#95a5b8" strokeWidth="0.75" />
+          <line x1={cx + 11 * s} y1={cy + 10 * s} x2={cx + 19 * s} y2={cy + 14 * s} stroke="#95a5b8" strokeWidth="0.75" />
+        </g>
+      )}
+
+      {cutId === 'pear' && (
+        <g>
+          <path
+            d={`M ${cx} ${cy - 34 * s} C ${cx + 16 * s} ${cy - 10 * s} ${cx + 25 * s} ${cy + 14 * s} ${cx} ${cy + 31 * s} C ${cx - 25 * s} ${cy + 14 * s} ${cx - 16 * s} ${cy - 10 * s} ${cx} ${cy - 34 * s} Z`}
+            fill={fillId}
+            stroke="#dce5f0"
+            strokeWidth="1"
+          />
+          <path
+            d={`M ${cx} ${cy - 19 * s} C ${cx + 8 * s} ${cy - 4 * s} ${cx + 13 * s} ${cy + 9 * s} ${cx} ${cy + 18 * s} C ${cx - 13 * s} ${cy + 9 * s} ${cx - 8 * s} ${cy - 4 * s} ${cx} ${cy - 19 * s} Z`}
+            fill="rgba(255,255,255,0.48)"
+            stroke="#ffffff"
+            strokeWidth="0.75"
+          />
+          <line x1={cx} y1={cy - 33 * s} x2={cx} y2={cy - 19 * s} stroke="#95a5b8" strokeWidth="0.75" />
+          <line x1={cx} y1={cy + 18 * s} x2={cx} y2={cy + 30 * s} stroke="#95a5b8" strokeWidth="0.75" />
+          <line x1={cx - 12 * s} y1={cy + 8 * s} x2={cx - 20 * s} y2={cy + 12 * s} stroke="#95a5b8" strokeWidth="0.75" />
+          <line x1={cx + 12 * s} y1={cy + 8 * s} x2={cx + 20 * s} y2={cy + 12 * s} stroke="#95a5b8" strokeWidth="0.75" />
+        </g>
+      )}
+
+      {cutId === 'emerald' && (
+        <g>
+          <polygon
+            points={`${cx - 15 * s},${cy - 28 * s} ${cx + 15 * s},${cy - 28 * s} ${cx + 22 * s},${cy - 20 * s} ${cx + 22 * s},${cy + 20 * s} ${cx + 15 * s},${cy + 28 * s} ${cx - 15 * s},${cy + 28 * s} ${cx - 22 * s},${cy + 20 * s} ${cx - 22 * s},${cy - 20 * s}`}
+            fill={fillId}
+            stroke="#dce5f0"
+            strokeWidth="1"
+          />
+          <rect x={cx - 14 * s} y={cy - 19 * s} width={28 * s} height={38 * s} fill="rgba(255,255,255,0.45)" stroke="#95a5b8" strokeWidth="0.8" />
+          <rect x={cx - 9 * s} y={cy - 13 * s} width={18 * s} height={26 * s} fill="rgba(255,255,255,0.35)" stroke="#ffffff" strokeWidth="0.7" />
+        </g>
+      )}
+
+      {cutId === 'princess' && (
+        <g>
+          <rect x={cx - 22 * s} y={cy - 22 * s} width={44 * s} height={44 * s} rx={2.5} fill={fillId} stroke="#dce5f0" strokeWidth="1" />
+          <rect x={cx - 13 * s} y={cy - 13 * s} width={26 * s} height={26 * s} fill="rgba(255,255,255,0.42)" stroke="#ffffff" strokeWidth="0.75" />
+          <line x1={cx - 22 * s} y1={cy - 22 * s} x2={cx + 22 * s} y2={cy + 22 * s} stroke="#95a5b8" strokeOpacity="0.65" strokeWidth="0.8" />
+          <line x1={cx + 22 * s} y1={cy - 22 * s} x2={cx - 22 * s} y2={cy + 22 * s} stroke="#95a5b8" strokeOpacity="0.65" strokeWidth="0.8" />
+        </g>
+      )}
+
+      {/* Specular Star Flare */}
+      <g transform={`translate(${cx - 7 * s}, ${cy - 9 * s})`} opacity="0.9">
+        <path d="M 0 -6 L 1.4 -1.4 L 6 0 L 1.4 1.4 L 0 6 L -1.4 1.4 L -6 0 L -1.4 -1.4 Z" fill="#ffffff" />
+      </g>
+
+      {/* Claw Prongs */}
+      {!isBezel &&
+        prongs &&
+        getProngPoints().map(([px, py], idx) => (
+          <circle
+            key={idx}
+            cx={px}
+            cy={py}
+            r={3.2}
+            fill="url(#metalGrad)"
+            stroke={metal.rim}
+            strokeWidth="0.9"
+          />
+        ))}
     </g>
   );
 }
@@ -165,271 +334,376 @@ export default function BespokeLivePreview({
   caratId,
   stoneTypeId,
 }) {
+  const [viewMode, setViewMode] = useState('top'); // 'top' | 'profile'
   const metal = getMetalPalette(metalId);
-  const scale = getStoneScale(caratId);
+  const { scale, mm } = getStoneScale(caratId);
   const bandThick = getBandThickness(caratId);
 
   return (
-    <div
-      style={{
-        borderRadius: '6px',
-        overflow: 'hidden',
-        aspectRatio: '1 / 1',
-        backgroundColor: '#070707',
-        border: '1px solid rgba(207, 167, 94, 0.28)',
-        position: 'relative',
-      }}
-    >
-      <svg
-        viewBox="0 0 320 320"
-        style={{ width: '100%', height: '100%', display: 'block' }}
-        role="img"
-        aria-label="Live custom jewellery preview"
+    <div>
+      {/* View Mode Switcher */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '0.5rem',
+          marginBottom: '0.65rem',
+        }}
       >
-        <defs>
-          <radialGradient id="studioBg" cx="50%" cy="46%" r="58%">
-            <stop offset="0%" stopColor="#1b1814" />
-            <stop offset="100%" stopColor="#060606" />
-          </radialGradient>
-          <linearGradient id="metalBandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={metal.light} />
-            <stop offset="45%" stopColor={metal.mid} />
-            <stop offset="100%" stopColor={metal.dark} />
-          </linearGradient>
-          <linearGradient id="diamondGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="35%" stopColor="#eef4fb" />
-            <stop offset="70%" stopColor="#cdd8e6" />
-            <stop offset="100%" stopColor="#ffffff" />
-          </linearGradient>
-          <linearGradient id="moissaniteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="35%" stopColor="#eaf6ff" />
-            <stop offset="70%" stopColor="#d8e9f5" />
-            <stop offset="100%" stopColor="#ffffff" />
-          </linearGradient>
-          <filter id="stoneDrop" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="#000000" floodOpacity="0.7" />
-          </filter>
-        </defs>
+        <div style={{ display: 'flex', gap: '0.4rem' }}>
+          <button
+            type="button"
+            className={`mini-filter-pill ${viewMode === 'top' ? 'active' : ''}`}
+            onClick={() => setViewMode('top')}
+          >
+            Top-Down View
+          </button>
+          <button
+            type="button"
+            className={`mini-filter-pill ${viewMode === 'profile' ? 'active' : ''}`}
+            onClick={() => setViewMode('profile')}
+          >
+            Side Profile
+          </button>
+        </div>
+        <span style={{ fontSize: '0.7rem', color: '#e5c787', letterSpacing: '0.08em' }}>
+          {metal.hallmark} {categoryId !== 'wedding' ? `• ${mm}` : ''}
+        </span>
+      </div>
 
-        <rect width="320" height="320" fill="url(#studioBg)" />
+      <div
+        style={{
+          borderRadius: '6px',
+          overflow: 'hidden',
+          aspectRatio: '1 / 1',
+          backgroundColor: '#060606',
+          border: '1px solid rgba(207, 167, 94, 0.28)',
+          position: 'relative',
+        }}
+      >
+        <svg
+          viewBox="0 0 340 340"
+          style={{ width: '100%', height: '100%', display: 'block' }}
+          role="img"
+          aria-label="Live custom jewellery preview"
+        >
+          <defs>
+            <radialGradient id="luxuryBg" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stopColor="#1e1a15" />
+              <stop offset="60%" stopColor="#0d0c0a" />
+              <stop offset="100%" stopColor="#050505" />
+            </radialGradient>
 
-        {/* ENGAGEMENT RING LIVE VIEW */}
-        {categoryId === 'engagement' && (
-          <g>
-            {/* Ring Shank / Band */}
-            <ellipse
-              cx="160"
-              cy="192"
-              rx="78"
-              ry="64"
-              fill="none"
-              stroke="url(#metalBandGrad)"
-              strokeWidth="13"
-            />
-            <ellipse
-              cx="160"
-              cy="192"
-              rx="72"
-              ry="58"
-              fill="none"
-              stroke={metal.dark}
-              strokeWidth="1.2"
-              strokeOpacity="0.6"
-            />
+            <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={metal.highlight} />
+              <stop offset="28%" stopColor={metal.light} />
+              <stop offset="55%" stopColor={metal.mid} />
+              <stop offset="85%" stopColor={metal.dark} />
+              <stop offset="100%" stopColor={metal.light} />
+            </linearGradient>
 
-            {/* Pavé shoulders for halo/hidden-halo */}
-            {(styleId === 'full-halo' || styleId === 'hidden-halo') &&
-              [-48, -36, -24, 24, 36, 48].map((dx) => (
-                <circle
-                  key={dx}
-                  cx={160 + dx}
-                  cy={131 + Math.abs(dx) * 0.16}
-                  r="3.2"
-                  fill="url(#diamondGrad)"
-                  stroke={metal.dark}
-                  strokeWidth="0.6"
-                />
-              ))}
+            <linearGradient id="metalVertGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor={metal.highlight} />
+              <stop offset="35%" stopColor={metal.mid} />
+              <stop offset="75%" stopColor={metal.dark} />
+              <stop offset="100%" stopColor={metal.rim} />
+            </linearGradient>
 
-            {/* Full Halo ring around center stone */}
-            {styleId === 'full-halo' && (
-              <circle
-                cx="160"
-                cy="120"
-                r={36 * scale}
-                fill="none"
-                stroke="#eef4fb"
-                strokeWidth="5.5"
-                strokeDasharray="4 2.5"
+            <linearGradient id="diamondSparkle" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="25%" stopColor="#e8f1fa" />
+              <stop offset="50%" stopColor="#b8c9dc" />
+              <stop offset="75%" stopColor="#f4f8fc" />
+              <stop offset="100%" stopColor="#ffffff" />
+            </linearGradient>
+
+            <linearGradient id="moissaniteSparkle" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="30%" stopColor="#e4f5ff" />
+              <stop offset="55%" stopColor="#c7e2f5" />
+              <stop offset="80%" stopColor="#f2faff" />
+              <stop offset="100%" stopColor="#ffffff" />
+            </linearGradient>
+
+            <filter id="diamondShadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="5" stdDeviation="6" floodColor="#000000" floodOpacity="0.8" />
+            </filter>
+          </defs>
+
+          <rect width="340" height="340" fill="url(#luxuryBg)" />
+
+          {/* ==================== ENGAGEMENT RING ==================== */}
+          {categoryId === 'engagement' && viewMode === 'top' && (
+            <g>
+              {/* Luxury Top-Down Horizontal Band Shoulders */}
+              <path
+                d="M 28 156 Q 95 148 140 156 L 140 184 Q 95 192 28 184 Z"
+                fill="url(#metalVertGrad)"
+                stroke={metal.rim}
+                strokeWidth="1"
               />
-            )}
+              <path
+                d="M 200 156 Q 245 148 312 156 L 312 184 Q 245 192 200 184 Z"
+                fill="url(#metalVertGrad)"
+                stroke={metal.rim}
+                strokeWidth="1"
+              />
+              {/* Soft fade on outer band edges */}
+              <rect x="24" y="144" width="38" height="52" fill="url(#luxuryBg)" opacity="0.72" />
+              <rect x="278" y="144" width="38" height="52" fill="url(#luxuryBg)" opacity="0.72" />
 
-            {/* Three-Stone side diamonds */}
-            {styleId === 'three-stone' && (
-              <>
-                <DiamondShape cx={112} cy={128} cutId="pear" scale={0.44 * scale} stoneTypeId={stoneTypeId} />
-                <DiamondShape cx={208} cy={128} cutId="pear" scale={0.44 * scale} stoneTypeId={stoneTypeId} />
-              </>
-            )}
-
-            {/* Center Diamond */}
-            <DiamondShape
-              cx={160}
-              cy={120}
-              cutId={cutId}
-              scale={scale}
-              stoneTypeId={stoneTypeId}
-              isBezel={styleId === 'bezel'}
-              metalStroke={metal.mid}
-            />
-
-            {/* Prongs */}
-            {styleId !== 'bezel' && (
-              <>
-                <circle cx={160 - 16 * scale} cy={120 - 16 * scale} r="3.4" fill="url(#metalBandGrad)" stroke={metal.dark} strokeWidth="0.8" />
-                <circle cx={160 + 16 * scale} cy={120 - 16 * scale} r="3.4" fill="url(#metalBandGrad)" stroke={metal.dark} strokeWidth="0.8" />
-                <circle cx={160 - 16 * scale} cy={120 + 16 * scale} r="3.4" fill="url(#metalBandGrad)" stroke={metal.dark} strokeWidth="0.8" />
-                <circle cx={160 + 16 * scale} cy={120 + 16 * scale} r="3.4" fill="url(#metalBandGrad)" stroke={metal.dark} strokeWidth="0.8" />
-              </>
-            )}
-          </g>
-        )}
-
-        {/* WEDDING BAND LIVE VIEW */}
-        {categoryId === 'wedding' && (
-          <g>
-            <circle
-              cx="160"
-              cy="160"
-              r="82"
-              fill="none"
-              stroke="url(#metalBandGrad)"
-              strokeWidth={bandThick}
-            />
-            <circle
-              cx="160"
-              cy="160"
-              r={82 - bandThick / 2 + 1.5}
-              fill="none"
-              stroke={metal.dark}
-              strokeWidth="1.2"
-              strokeOpacity="0.65"
-            />
-            <circle
-              cx="160"
-              cy="160"
-              r={82 + bandThick / 2 - 1.5}
-              fill="none"
-              stroke={metal.light}
-              strokeWidth="1"
-              strokeOpacity="0.55"
-            />
-
-            {/* Eternity / Half Eternity / Baguette Diamonds */}
-            {styleId !== 'classic-court' &&
-              styleId !== 'flat-bevel' &&
-              Array.from({
-                length: styleId === 'half-eternity' ? 11 : 20,
-              }).map((_, i, arr) => {
-                const startAngle = styleId === 'half-eternity' ? -Math.PI : 0;
-                const span = styleId === 'half-eternity' ? Math.PI : Math.PI * 2;
-                const angle = startAngle + (i / (styleId === 'half-eternity' ? arr.length - 1 : arr.length)) * span;
-                const dx = 160 + Math.cos(angle) * 82;
-                const dy = 160 + Math.sin(angle) * 82;
-                const isBaguette = styleId === 'baguette-round' && i % 2 === 1;
-                return isBaguette ? (
-                  <rect
-                    key={i}
-                    x={dx - 4.5}
-                    y={dy - 7}
-                    width="9"
-                    height="14"
-                    rx="1.5"
-                    fill="url(#diamondGrad)"
-                    stroke={metal.dark}
-                    strokeWidth="0.8"
-                    transform={`rotate(${(angle * 180) / Math.PI + 90}, ${dx}, ${dy})`}
-                  />
-                ) : (
+              {/* Pavé diamonds along shoulders for Halo / Hidden Halo */}
+              {(styleId === 'full-halo' || styleId === 'hidden-halo') &&
+                [66, 84, 102, 120, 220, 238, 256, 274].map((px) => (
                   <circle
-                    key={i}
-                    cx={dx}
-                    cy={dy}
-                    r={Math.min(7.5, bandThick * 0.34)}
-                    fill="url(#diamondGrad)"
+                    key={px}
+                    cx={px}
+                    cy={170}
+                    r="5.2"
+                    fill="url(#diamondSparkle)"
                     stroke={metal.dark}
-                    strokeWidth="0.8"
+                    strokeWidth="0.9"
                   />
-                );
-              })}
-          </g>
-        )}
+                ))}
 
-        {/* CUSTOM EARRINGS LIVE VIEW (MATCHED PAIR) */}
-        {categoryId === 'earrings' && (
-          <g>
-            {[104, 216].map((ex) => (
-              <g key={ex}>
-                {styleId === 'huggie-hoops' ? (
-                  <g>
-                    <ellipse
-                      cx={ex}
-                      cy="160"
-                      rx="28"
-                      ry="36"
-                      fill="none"
-                      stroke="url(#metalBandGrad)"
-                      strokeWidth="10"
+              {/* Micro-Pavé Halo Ring */}
+              {styleId === 'full-halo' && (
+                <circle
+                  cx="170"
+                  cy="170"
+                  r={37 * scale}
+                  fill="none"
+                  stroke="#eef4fb"
+                  strokeWidth="6"
+                  strokeDasharray="5 2.5"
+                />
+              )}
+
+              {/* Three-Stone Tapered Pear Side Diamonds */}
+              {styleId === 'three-stone' && (
+                <>
+                  <LuxuryDiamond
+                    cx={118}
+                    cy={170}
+                    cutId="pear"
+                    scale={0.44 * scale}
+                    stoneTypeId={stoneTypeId}
+                    metal={metal}
+                  />
+                  <LuxuryDiamond
+                    cx={222}
+                    cy={170}
+                    cutId="pear"
+                    scale={0.44 * scale}
+                    stoneTypeId={stoneTypeId}
+                    metal={metal}
+                  />
+                </>
+              )}
+
+              {/* Center Diamond */}
+              <LuxuryDiamond
+                cx={170}
+                cy={170}
+                cutId={cutId}
+                scale={scale * 1.08}
+                stoneTypeId={stoneTypeId}
+                metal={metal}
+                isBezel={styleId === 'bezel'}
+              />
+            </g>
+          )}
+
+          {categoryId === 'engagement' && viewMode === 'profile' && (
+            <g>
+              {/* Side Gallery Profile Shank */}
+              <circle
+                cx="170"
+                cy="205"
+                r="78"
+                fill="none"
+                stroke="url(#metalGrad)"
+                strokeWidth="14"
+              />
+              <circle
+                cx="170"
+                cy="205"
+                r="71"
+                fill="none"
+                stroke={metal.rim}
+                strokeWidth="1.4"
+              />
+              {/* Cathedral Basket & Gallery */}
+              <path
+                d={`M ${170 - 34 * scale} 135 L ${170 - 16 * scale} 110 L ${170 + 16 * scale} 110 L ${170 + 34 * scale} 135 Z`}
+                fill="url(#metalGrad)"
+                stroke={metal.rim}
+                strokeWidth="1.2"
+              />
+              {/* Hidden Halo gallery stones */}
+              {(styleId === 'hidden-halo' || styleId === 'full-halo') &&
+                [-20, -10, 0, 10, 20].map((dx) => (
+                  <circle
+                    key={dx}
+                    cx={170 + dx * scale}
+                    cy={115}
+                    r="3.2"
+                    fill="url(#diamondSparkle)"
+                    stroke={metal.dark}
+                    strokeWidth="0.6"
+                  />
+                ))}
+              {/* Crown Pavilion Profile */}
+              <polygon
+                points={`${170 - 32 * scale},106 ${170 + 32 * scale},106 ${170 + 21 * scale},92 ${170 - 21 * scale},92`}
+                fill="url(#diamondSparkle)"
+                stroke="#dce5f0"
+                strokeWidth="1"
+              />
+              <polygon
+                points={`${170 - 32 * scale},106 ${170 + 32 * scale},106 170,${128 + 4 * scale}`}
+                fill="url(#diamondSparkle)"
+                fillOpacity="0.72"
+                stroke="#c8d3e0"
+                strokeWidth="0.9"
+              />
+            </g>
+          )}
+
+          {/* ==================== WEDDING BAND ==================== */}
+          {categoryId === 'wedding' && (
+            <g>
+              <circle
+                cx="170"
+                cy="170"
+                r="86"
+                fill="none"
+                stroke="url(#metalGrad)"
+                strokeWidth={bandThick}
+              />
+              <circle
+                cx="170"
+                cy="170"
+                r={86 - bandThick / 2 + 1.5}
+                fill="none"
+                stroke={metal.rim}
+                strokeWidth="1.3"
+              />
+              <circle
+                cx="170"
+                cy="170"
+                r={86 + bandThick / 2 - 1.5}
+                fill="none"
+                stroke={metal.highlight}
+                strokeWidth="1"
+                strokeOpacity="0.6"
+              />
+
+              {styleId !== 'classic-court' &&
+                styleId !== 'flat-bevel' &&
+                Array.from({
+                  length: styleId === 'half-eternity' ? 11 : 20,
+                }).map((_, i, arr) => {
+                  const startAngle = styleId === 'half-eternity' ? -Math.PI : 0;
+                  const span = styleId === 'half-eternity' ? Math.PI : Math.PI * 2;
+                  const angle =
+                    startAngle +
+                    (i / (styleId === 'half-eternity' ? arr.length - 1 : arr.length)) * span;
+                  const dx = 170 + Math.cos(angle) * 86;
+                  const dy = 170 + Math.sin(angle) * 86;
+                  const isBaguette = styleId === 'baguette-round' && i % 2 === 1;
+                  return isBaguette ? (
+                    <rect
+                      key={i}
+                      x={dx - 4.5}
+                      y={dy - 7.5}
+                      width="9"
+                      height="15"
+                      rx="1.5"
+                      fill="url(#diamondSparkle)"
+                      stroke={metal.dark}
+                      strokeWidth="0.9"
+                      transform={`rotate(${(angle * 180) / Math.PI + 90}, ${dx}, ${dy})`}
                     />
-                    {[-22, -11, 0, 11, 22].map((dy) => (
-                      <circle
-                        key={dy}
-                        cx={ex + (ex < 160 ? 27 : -27) * Math.cos(dy * 0.04)}
-                        cy={160 + dy}
-                        r="3.2"
-                        fill="url(#diamondGrad)"
-                      />
-                    ))}
-                  </g>
-                ) : (
-                  <g>
-                    {styleId === 'halo-studs' && (
-                      <circle
+                  ) : (
+                    <circle
+                      key={i}
+                      cx={dx}
+                      cy={dy}
+                      r={Math.min(8, bandThick * 0.36)}
+                      fill="url(#diamondSparkle)"
+                      stroke={metal.dark}
+                      strokeWidth="0.9"
+                    />
+                  );
+                })}
+            </g>
+          )}
+
+          {/* ==================== CUSTOM EARRINGS ==================== */}
+          {categoryId === 'earrings' && (
+            <g>
+              {[108, 232].map((ex) => (
+                <g key={ex}>
+                  {styleId === 'huggie-hoops' ? (
+                    <g>
+                      <ellipse
                         cx={ex}
-                        cy="160"
-                        r={33 * scale * 0.82}
+                        cy="170"
+                        rx="30"
+                        ry="40"
                         fill="none"
-                        stroke="#eef4fb"
-                        strokeWidth="5"
-                        strokeDasharray="3.5 2.5"
+                        stroke="url(#metalGrad)"
+                        strokeWidth="11"
                       />
-                    )}
-                    {styleId === 'drop-earrings' && (
-                      <line
-                        x1={ex}
-                        y1="108"
-                        x2={ex}
-                        y2="146"
-                        stroke="url(#metalBandGrad)"
-                        strokeWidth="3.5"
+                      {[-24, -12, 0, 12, 24].map((dy) => (
+                        <circle
+                          key={dy}
+                          cx={ex + (ex < 170 ? 29 : -29) * Math.cos(dy * 0.038)}
+                          cy={170 + dy}
+                          r="3.8"
+                          fill="url(#diamondSparkle)"
+                          stroke={metal.dark}
+                          strokeWidth="0.7"
+                        />
+                      ))}
+                    </g>
+                  ) : (
+                    <g>
+                      {styleId === 'halo-studs' && (
+                        <circle
+                          cx={ex}
+                          cy="170"
+                          r={34 * scale * 0.85}
+                          fill="none"
+                          stroke="#eef4fb"
+                          strokeWidth="5.5"
+                          strokeDasharray="4 2.5"
+                        />
+                      )}
+                      {styleId === 'drop-earrings' && (
+                        <>
+                          <circle cx={ex} cy="112" r="7" fill="url(#diamondSparkle)" stroke={metal.dark} strokeWidth="0.9" />
+                          <line x1={ex} y1="119" x2={ex} y2="152" stroke="url(#metalGrad)" strokeWidth="3.8" />
+                        </>
+                      )}
+                      <LuxuryDiamond
+                        cx={ex}
+                        cy={styleId === 'drop-earrings' ? 185 : 170}
+                        cutId={cutId}
+                        scale={scale * 0.84}
+                        stoneTypeId={stoneTypeId}
+                        metal={metal}
                       />
-                    )}
-                    <DiamondShape
-                      cx={ex}
-                      cy={styleId === 'drop-earrings' ? 174 : 160}
-                      cutId={cutId}
-                      scale={scale * 0.8}
-                      stoneTypeId={stoneTypeId}
-                    />
-                  </g>
-                )}
-              </g>
-            ))}
-          </g>
-        )}
-      </svg>
+                    </g>
+                  )}
+                </g>
+              ))}
+            </g>
+          )}
+        </svg>
+      </div>
     </div>
   );
 }
