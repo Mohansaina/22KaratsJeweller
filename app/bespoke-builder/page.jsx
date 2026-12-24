@@ -1,5 +1,6 @@
 'use client';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Check } from 'lucide-react';
 import {
   BESPOKE_CATEGORIES,
@@ -15,7 +16,8 @@ import { useStore } from '../../src/context/StoreContext';
 import MediaRenderer from '../../src/components/MediaRenderer';
 import { SiteHeader, SiteFooter } from '../../src/components/SiteChrome';
 
-export default function BespokeBuilderPage() {
+function BespokeBuilderContent() {
+  const searchParams = useSearchParams();
   const { addToCart } = useStore();
 
   const [categoryId, setCategoryId] = useState('engagement');
@@ -34,6 +36,13 @@ export default function BespokeBuilderPage() {
     setStyleId(defaultStyle);
     if (defaultCarat) setCaratId(defaultCarat);
   };
+
+  useEffect(() => {
+    const typeParam = searchParams.get('type');
+    if (typeParam && ['engagement', 'wedding', 'earrings'].includes(typeParam)) {
+      handleCategoryChange(typeParam);
+    }
+  }, [searchParams]);
 
   const pricing = useMemo(
     () =>
@@ -416,5 +425,13 @@ export default function BespokeBuilderPage() {
 
       <SiteFooter />
     </div>
+  );
+}
+
+export default function BespokeBuilderPage() {
+  return (
+    <Suspense fallback={<div className="app-shell" />}>
+      <BespokeBuilderContent />
+    </Suspense>
   );
 }

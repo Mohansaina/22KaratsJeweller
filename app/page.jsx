@@ -238,8 +238,8 @@ export default function HomePage() {
             <div className="experience-card">
               <div className="experience-media">
                 <MediaRenderer
-                  mediaType="image"
-                  src="/22karats/756609845_17895985704557179_2477068089026735004_n.jpg"
+                  mediaType="video"
+                  src="/22karats/AQOaoM7wVCP3IOOJ5GDCcFy22q5D2kPXUikESsD7RPW9adCzQQsLORVDR-QZMbvFnP6-QkW6cJbntBOOawkKptDUGLshY-L9iT90Rfg.mp4"
                   alt="Custom Engagement Rings"
                 />
                 <span className="experience-eyebrow">Custom Made</span>
@@ -250,7 +250,7 @@ export default function HomePage() {
                   Choose your diamond cut, carat weight, 9ct/14ct/18ct gold or
                   Platinum 950, and bespoke setting style.
                 </p>
-                <Link href="/bespoke-builder" className="experience-cta">
+                <Link href="/bespoke-builder?type=engagement" className="experience-cta">
                   <span>Customize Engagement Ring</span>
                 </Link>
               </div>
@@ -271,7 +271,7 @@ export default function HomePage() {
                   Full eternity, half eternity, or classic court bands tailored
                   to your exact width, metal, and UK size.
                 </p>
-                <Link href="/bespoke-builder" className="experience-cta">
+                <Link href="/bespoke-builder?type=wedding" className="experience-cta">
                   <span>Customize Wedding Band</span>
                 </Link>
               </div>
@@ -292,7 +292,7 @@ export default function HomePage() {
                   Bespoke diamond studs, halo studs, and huggie hoops crafted
                   with natural, lab-grown, or moissanite stones.
                 </p>
-                <Link href="/bespoke-builder" className="experience-cta">
+                <Link href="/bespoke-builder?type=earrings" className="experience-cta">
                   <span>Customize Earrings</span>
                 </Link>
               </div>
