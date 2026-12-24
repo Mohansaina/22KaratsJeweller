@@ -16,14 +16,76 @@ import { useStore } from '../../src/context/StoreContext';
 import BespokeLivePreview from '../../src/components/BespokeLivePreview';
 import { SiteHeader, SiteFooter } from '../../src/components/SiteChrome';
 
+function ShapeLineIcon({ cutId }) {
+  return (
+    <svg width="28" height="28" viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.2">
+      {cutId === 'round' && (
+        <>
+          <circle cx="18" cy="18" r="12" />
+          <polygon points="18,11 23,13 25,18 23,23 18,25 13,23 11,18 13,13" strokeWidth="0.9" />
+          <line x1="18" y1="6" x2="18" y2="11" strokeWidth="0.8" />
+          <line x1="18" y1="25" x2="18" y2="30" strokeWidth="0.8" />
+          <line x1="6" y1="18" x2="11" y2="18" strokeWidth="0.8" />
+          <line x1="25" y1="18" x2="30" y2="18" strokeWidth="0.8" />
+        </>
+      )}
+      {cutId === 'princess' && (
+        <>
+          <rect x="7" y="7" width="22" height="22" rx="1.5" />
+          <rect x="12" y="12" width="12" height="12" strokeWidth="0.8" />
+          <line x1="7" y1="7" x2="29" y2="29" strokeWidth="0.8" />
+          <line x1="29" y1="7" x2="7" y2="29" strokeWidth="0.8" />
+        </>
+      )}
+      {cutId === 'cushion' && (
+        <>
+          <rect x="7" y="7" width="22" height="22" rx="7" />
+          <rect x="12" y="12" width="12" height="12" rx="3" strokeWidth="0.8" />
+          <line x1="9" y1="9" x2="13" y2="13" strokeWidth="0.8" />
+          <line x1="27" y1="9" x2="23" y2="13" strokeWidth="0.8" />
+          <line x1="9" y1="27" x2="13" y2="23" strokeWidth="0.8" />
+          <line x1="27" y1="27" x2="23" y2="23" strokeWidth="0.8" />
+        </>
+      )}
+      {cutId === 'oval' && (
+        <>
+          <ellipse cx="18" cy="18" rx="9" ry="13" />
+          <ellipse cx="18" cy="18" rx="4.5" ry="7.5" strokeWidth="0.8" />
+          <line x1="9" y1="18" x2="27" y2="18" strokeWidth="0.7" />
+          <line x1="18" y1="5" x2="18" y2="31" strokeWidth="0.7" />
+        </>
+      )}
+      {cutId === 'pear' && (
+        <>
+          <path d="M18 5 C23 13 27 19 27 23 A9 9 0 0 1 9 23 C9 19 13 13 18 5 Z" />
+          <path d="M18 11 C20.5 16 22.5 19.5 22.5 22.5 A4.5 4.5 0 0 1 13.5 22.5 C13.5 19.5 15.5 16 18 11 Z" strokeWidth="0.8" />
+        </>
+      )}
+      {cutId === 'emerald' && (
+        <>
+          <polygon points="12,6 24,6 28,10 28,26 24,30 12,30 8,26 8,10" />
+          <rect x="12" y="10" width="12" height="16" strokeWidth="0.8" />
+          <line x1="8" y1="10" x2="12" y2="10" strokeWidth="0.8" />
+        </>
+      )}
+      {cutId === 'marquise' && (
+        <>
+          <path d="M18 4 Q28 18 18 32 Q8 18 18 4 Z" />
+          <path d="M18 10 Q23 18 18 26 Q13 18 18 10 Z" strokeWidth="0.8" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function BespokeBuilderContent() {
   const searchParams = useSearchParams();
   const { addToCart } = useStore();
 
   const [categoryId, setCategoryId] = useState('engagement');
-  const [metalId, setMetalId] = useState('18ct-yellow');
-  const [styleId, setStyleId] = useState('three-stone');
-  const [cutId, setCutId] = useState('marquise');
+  const [metalId, setMetalId] = useState('9ct-white');
+  const [styleId, setStyleId] = useState('solitaire');
+  const [cutId, setCutId] = useState('round');
   const [caratId, setCaratId] = useState('1.50ct');
   const [stoneTypeId, setStoneTypeId] = useState('lab-diamond');
   const [ringSize, setRingSize] = useState('M');
@@ -207,41 +269,63 @@ function BespokeBuilderContent() {
 
           {/* RIGHT: Step-by-Step Controls */}
           <div className="builder-controls-col">
-            {/* Step 1: Metal */}
+            {/* Step 1: Shape (for Engagement & Earrings) */}
+            {categoryId !== 'wedding' && (
+              <section className="builder-step-card">
+                <span className="step-eyebrow">Shape</span>
+                <h3 className="step-title" style={{ marginBottom: '0.9rem' }}>
+                  {pricing.cut.label}
+                </h3>
+                <div className="shape-tile-grid">
+                  {STONE_CUTS.map((cut) => (
+                    <button
+                      key={cut.id}
+                      type="button"
+                      className={`shape-tile ${cutId === cut.id ? 'active' : ''}`}
+                      onClick={() => setCutId(cut.id)}
+                    >
+                      <ShapeLineIcon cutId={cut.id} />
+                      <span>{cut.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Step 2: Metal */}
             <section className="builder-step-card">
-              <span className="step-eyebrow">Step 1</span>
+              <span className="step-eyebrow">Metal</span>
               <h3 className="step-title" style={{ marginBottom: '0.9rem' }}>
-                Precious Metal ({pricing.metal.label})
+                {pricing.metal.label}
               </h3>
-              <div className="metal-grid">
+              <div className="metal-tile-grid">
                 {BESPOKE_METALS.map((metal) => {
                   const isSelected = metal.id === metalId;
                   return (
                     <button
                       key={metal.id}
                       type="button"
-                      className={`metal-card ${isSelected ? 'active' : ''}`}
+                      className={`metal-tile ${isSelected ? 'active' : ''}`}
                       onClick={() => setMetalId(metal.id)}
                     >
                       <span
-                        className="metal-swatch"
+                        className="metal-coin"
                         style={{ background: metal.swatch }}
-                      />
-                      <div className="metal-meta">
-                        <span className="metal-name">{metal.label}</span>
-                      </div>
-                      {isSelected && <Check size={15} className="metal-check" />}
+                      >
+                        {metal.shortKarat}
+                      </span>
+                      <span className="metal-tile-label">{metal.shortTone}</span>
                     </button>
                   );
                 })}
               </div>
             </section>
 
-            {/* Step 2: Setting / Design Style */}
+            {/* Step 3: Setting / Design Style */}
             <section className="builder-step-card">
-              <span className="step-eyebrow">Step 2</span>
+              <span className="step-eyebrow">Style</span>
               <h3 className="step-title" style={{ marginBottom: '0.9rem' }}>
-                Setting &amp; Design Style
+                {pricing.style.label}
               </h3>
               <div className="style-option-list">
                 {activeStyles.map((style) => (
@@ -265,32 +349,16 @@ function BespokeBuilderContent() {
               </div>
             </section>
 
-            {/* Step 3: Stone Cut, Carat / Width & Stone Quality */}
+            {/* Step 4: Carat / Band Width & Stone Quality */}
             <section className="builder-step-card">
-              <span className="step-eyebrow">Step 3</span>
+              <span className="step-eyebrow">
+                {categoryId === 'wedding' ? 'Band Width' : 'Carat & Stone'}
+              </span>
               <h3 className="step-title" style={{ marginBottom: '0.9rem' }}>
                 {categoryId === 'wedding'
                   ? 'Band Width & Diamond Options'
-                  : 'Stone Cut, Carat & Quality'}
+                  : `${pricing.carat.label} • ${pricing.stoneType.label}`}
               </h3>
-
-              {categoryId !== 'wedding' && (
-                <div style={{ marginBottom: '1.1rem' }}>
-                  <div className="sub-label">Diamond / Stone Cut</div>
-                  <div className="preset-grid">
-                    {STONE_CUTS.map((cut) => (
-                      <button
-                        key={cut.id}
-                        type="button"
-                        className={`preset-pill ${cutId === cut.id ? 'active' : ''}`}
-                        onClick={() => setCutId(cut.id)}
-                      >
-                        {cut.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               <div style={{ marginBottom: '1.1rem' }}>
                 <div className="sub-label">

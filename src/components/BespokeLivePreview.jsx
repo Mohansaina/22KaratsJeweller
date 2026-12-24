@@ -294,6 +294,33 @@ function LuxuryDiamond({
         </g>
       )}
 
+      {cutId === 'cushion' && (
+        <g>
+          <rect
+            x={cx - 24 * s}
+            y={cy - 24 * s}
+            width={48 * s}
+            height={48 * s}
+            rx={13 * s}
+            fill={fillId}
+            stroke="#dce5f0"
+            strokeWidth="1"
+          />
+          <rect
+            x={cx - 13 * s}
+            y={cy - 13 * s}
+            width={26 * s}
+            height={26 * s}
+            rx={6 * s}
+            fill="rgba(255,255,255,0.45)"
+            stroke="#ffffff"
+            strokeWidth="0.75"
+          />
+          <line x1={cx - 20 * s} y1={cy - 20 * s} x2={cx + 20 * s} y2={cy + 20 * s} stroke="#95a5b8" strokeOpacity="0.6" strokeWidth="0.8" />
+          <line x1={cx + 20 * s} y1={cy - 20 * s} x2={cx - 20 * s} y2={cy + 20 * s} stroke="#95a5b8" strokeOpacity="0.6" strokeWidth="0.8" />
+        </g>
+      )}
+
       {cutId === 'princess' && (
         <g>
           <rect x={cx - 22 * s} y={cy - 22 * s} width={44 * s} height={44 * s} rx={2.5} fill={fillId} stroke="#dce5f0" strokeWidth="1" />
@@ -326,6 +353,23 @@ function LuxuryDiamond({
   );
 }
 
+const RING_STUDIO_PHOTOS = {
+  round: '/media/ring-cut-round.jpg',
+  princess: '/media/ring-cut-princess.jpg',
+  cushion: '/media/ring-cut-cushion.jpg',
+  oval: '/media/ring-cut-oval.jpg',
+  pear: '/media/ring-cut-pear.jpg',
+  emerald: '/media/ring-cut-emerald.jpg',
+  marquise: '/media/ring-cut-marquise.jpg',
+};
+
+const EARRING_STUDIO_PHOTOS = {
+  'solitaire-studs': '/humpimages/854416437_122212525334455623_361785841788123857_n.jpg',
+  'halo-studs': '/humpimages/936119237_122218754306455623_5259119137636451239_n.jpg',
+  'huggie-hoops': '/humpimages/855110226_122212664498455623_242799398852865322_n.jpg',
+  'drop-earrings': '/humpimages/855759796_122212664714455623_1788944467392565625_n.jpg',
+};
+
 export default function BespokeLivePreview({
   categoryId,
   metalId,
@@ -334,10 +378,12 @@ export default function BespokeLivePreview({
   caratId,
   stoneTypeId,
 }) {
-  const [viewMode, setViewMode] = useState('top'); // 'top' | 'profile'
+  const [viewMode, setViewMode] = useState('studio'); // 'studio' | 'top' | 'profile'
   const metal = getMetalPalette(metalId);
   const { scale, mm } = getStoneScale(caratId);
   const bandThick = getBandThickness(caratId);
+  const isYellow = metalId.includes('yellow');
+  const isRose = metalId.includes('rose');
 
   return (
     <div>
@@ -349,23 +395,33 @@ export default function BespokeLivePreview({
           alignItems: 'center',
           gap: '0.5rem',
           marginBottom: '0.65rem',
+          flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', gap: '0.4rem' }}>
+        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={`mini-filter-pill ${viewMode === 'studio' ? 'active' : ''}`}
+            onClick={() => setViewMode('studio')}
+          >
+            Studio View
+          </button>
           <button
             type="button"
             className={`mini-filter-pill ${viewMode === 'top' ? 'active' : ''}`}
             onClick={() => setViewMode('top')}
           >
-            Top-Down View
+            CAD Top View
           </button>
-          <button
-            type="button"
-            className={`mini-filter-pill ${viewMode === 'profile' ? 'active' : ''}`}
-            onClick={() => setViewMode('profile')}
-          >
-            Side Profile
-          </button>
+          {categoryId === 'engagement' && (
+            <button
+              type="button"
+              className={`mini-filter-pill ${viewMode === 'profile' ? 'active' : ''}`}
+              onClick={() => setViewMode('profile')}
+            >
+              Side Profile
+            </button>
+          )}
         </div>
         <span style={{ fontSize: '0.7rem', color: '#e5c787', letterSpacing: '0.08em' }}>
           {metal.hallmark} {categoryId !== 'wedding' ? `• ${mm}` : ''}
@@ -376,12 +432,49 @@ export default function BespokeLivePreview({
         style={{
           borderRadius: '6px',
           overflow: 'hidden',
-          aspectRatio: '1 / 1',
+          aspectRatio: categoryId === 'engagement' && viewMode === 'studio' ? '4 / 3' : '1 / 1',
           backgroundColor: '#060606',
           border: '1px solid rgba(207, 167, 94, 0.28)',
           position: 'relative',
         }}
       >
+        {categoryId === 'engagement' && viewMode === 'studio' ? (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            <img
+              key={cutId}
+              src={RING_STUDIO_PHOTOS[cutId] || RING_STUDIO_PHOTOS.round}
+              alt={`22 KARATS Bespoke ${cutId} Diamond Engagement Ring`}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+            {(isYellow || isRose) && (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: isYellow
+                    ? 'radial-gradient(circle at 56% 56%, transparent 21%, rgba(229, 188, 91, 0.65) 36%, rgba(212, 162, 54, 0.55) 100%)'
+                    : 'radial-gradient(circle at 56% 56%, transparent 21%, rgba(224, 155, 130, 0.65) 36%, rgba(201, 128, 103, 0.55) 100%)',
+                  mixBlendMode: 'color',
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+          </div>
+        ) : categoryId === 'wedding' && viewMode === 'studio' ? (
+          <img
+            src="/22karats/756609845_17895985704557179_2477068089026735004_n.jpg"
+            alt="22 KARATS Custom Wedding Band"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+        ) : categoryId === 'earrings' && viewMode === 'studio' ? (
+          <img
+            key={styleId}
+            src={EARRING_STUDIO_PHOTOS[styleId] || EARRING_STUDIO_PHOTOS['solitaire-studs']}
+            alt={`22 KARATS Custom ${styleId}`}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+        ) : (
         <svg
           viewBox="0 0 340 340"
           style={{ width: '100%', height: '100%', display: 'block' }}
@@ -703,6 +796,7 @@ export default function BespokeLivePreview({
             </g>
           )}
         </svg>
+        )}
       </div>
     </div>
   );
