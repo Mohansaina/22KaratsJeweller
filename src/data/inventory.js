@@ -196,7 +196,6 @@ export const JEWELRY_ITEMS = [
     image: '/22karats/756609845_17895985704557179_2477068089026735004_n.jpg',
     gallery: [
       { type: 'image', src: '/22karats/756609845_17895985704557179_2477068089026735004_n.jpg' },
-      { type: 'video', src: '/22karats/AQPA-7eFTfPeFdmZ7SI0JXbvdnE0uW6G1LgI-vv3s_TmQUY7kv247ZBZRE-ge4oXloF7EdFB_CtF8rogNpx46w0kULk7EEPorCnjZtg.mp4' },
     ],
   },
   {

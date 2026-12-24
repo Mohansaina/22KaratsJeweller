@@ -238,8 +238,8 @@ export default function HomePage() {
             <div className="experience-card">
               <div className="experience-media">
                 <MediaRenderer
-                  mediaType="video"
-                  src="/22karats/AQOaoM7wVCP3IOOJ5GDCcFy22q5D2kPXUikESsD7RPW9adCzQQsLORVDR-QZMbvFnP6-QkW6cJbntBOOawkKptDUGLshY-L9iT90Rfg.mp4"
+                  mediaType="image"
+                  src="/22karats/756609845_17895985704557179_2477068089026735004_n.jpg"
                   alt="Custom Engagement Rings"
                 />
                 <span className="experience-eyebrow">Custom Made</span>
