@@ -321,6 +321,33 @@ function LuxuryDiamond({
         </g>
       )}
 
+      {cutId === 'cushion' && (
+        <g>
+          <rect
+            x={cx - 24 * s}
+            y={cy - 24 * s}
+            width={48 * s}
+            height={48 * s}
+            rx={13 * s}
+            fill={fillId}
+            stroke="#dce5f0"
+            strokeWidth="1"
+          />
+          <rect
+            x={cx - 13 * s}
+            y={cy - 13 * s}
+            width={26 * s}
+            height={26 * s}
+            rx={6 * s}
+            fill="rgba(255,255,255,0.45)"
+            stroke="#ffffff"
+            strokeWidth="0.75"
+          />
+          <line x1={cx - 20 * s} y1={cy - 20 * s} x2={cx + 20 * s} y2={cy + 20 * s} stroke="#95a5b8" strokeOpacity="0.6" strokeWidth="0.8" />
+          <line x1={cx + 20 * s} y1={cy - 20 * s} x2={cx - 20 * s} y2={cy + 20 * s} stroke="#95a5b8" strokeOpacity="0.6" strokeWidth="0.8" />
+        </g>
+      )}
+
       {cutId === 'princess' && (
         <g>
           <rect x={cx - 22 * s} y={cy - 22 * s} width={44 * s} height={44 * s} rx={2.5} fill={fillId} stroke="#dce5f0" strokeWidth="1" />

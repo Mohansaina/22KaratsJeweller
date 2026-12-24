@@ -104,7 +104,7 @@ export default function HomePage() {
       />
 
       {/* ==================== HERO VIDEO SECTION ==================== */}
-      <section id="top" className="hero-section">
+      <section id="top" className="hero-section hero-editorial">
         <video
           className="hero-video"
           src={HERO_VIDEO}
@@ -114,25 +114,48 @@ export default function HomePage() {
           playsInline
         />
         <div className="hero-overlay" />
-        <div className="hero-content">
-          <p className="hero-eyebrow">
-            22 KARATS • JEWELLERY QUARTER, BIRMINGHAM
+        <div className="hero-content hero-editorial-content">
+          <p className="hero-italic-eyebrow">Jewellery Quarter, Birmingham</p>
+          <h1 className="hero-brand-title">22 KARATS</h1>
+          <p className="hero-italic-subtitle">
+            Custom Grillz &amp; Bespoke Jewellery Atelier
           </p>
-          <h1 className="hero-title">Custom Fitted Grillz Specialist</h1>
-          <p className="hero-subtitle">
-            9ct, 14ct, 18ct &amp; 22ct Gold • Open Face, Solid &amp; VVS
-            Bust-Down • 1 Warstone Lane
-          </p>
-          <div className="hero-actions">
-            <Link href="/grillz-builder" className="btn-pill-primary">
-              Design Your Custom Grillz
+
+          <div className="hero-cta-grid">
+            <Link href="/grillz-builder" className="hero-grid-btn primary">
+              Build Your Custom Grillz
+            </Link>
+            <Link
+              href="/bespoke-builder?type=engagement"
+              className="hero-grid-btn"
+            >
+              Build Engagement Ring
+            </Link>
+            <Link
+              href="/bespoke-builder?type=wedding"
+              className="hero-grid-btn"
+            >
+              Custom Wedding Bands
+            </Link>
+            <Link
+              href="/bespoke-builder?type=earrings"
+              className="hero-grid-btn"
+            >
+              Custom Earrings
             </Link>
             <button
               type="button"
-              className="btn-pill-outline-light"
+              className="hero-grid-btn"
               onClick={() => scrollToSection('grillz-collection')}
             >
-              View Grillz Gallery
+              Grillz Gallery
+            </button>
+            <button
+              type="button"
+              className="hero-grid-btn"
+              onClick={() => setAppointmentOpen(true)}
+            >
+              1 Warstone Lane Fitting
             </button>
           </div>
         </div>

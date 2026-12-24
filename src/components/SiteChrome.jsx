@@ -68,8 +68,8 @@ export function SiteHeader({
   return (
     <>
       <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
-        <div className="header-inner">
-          {/* Left Tools */}
+        {/* Top Utility Row: Left Tools | Centered Spinning Logo | Right Tools */}
+        <div className="header-inner header-top-row">
           <div className="header-left-tools">
             <button
               type="button"
@@ -84,19 +84,9 @@ export function SiteHeader({
               className="header-action-pill"
               aria-label="Home"
             >
-              <Home size={17} />
+              <Home size={16} />
               <span className="header-btn-label">Home</span>
             </Link>
-            <a
-              href={BRAND_INFO.instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="icon-btn mobile-hide-icon"
-              aria-label="22 KARATS Location & Instagram"
-              title="1 Warstone Lane, Jewellery Quarter, Birmingham • @22.karats"
-            >
-              <MapPin size={19} />
-            </a>
             {onSearchChange && (
               <button
                 type="button"
@@ -104,64 +94,24 @@ export function SiteHeader({
                 aria-label="Search jewellery & grillz"
                 onClick={() => setSearchOpen((prev) => !prev)}
               >
-                <Search size={19} />
+                <Search size={18} />
               </button>
             )}
           </div>
 
-          {/* Center Navigation + Centered Logo */}
-          <nav className="desktop-nav-center" aria-label="Primary navigation">
-            <div className="nav-group">
-              <Link
-                href="/grillz-builder"
-                className={`nav-link ${
-                  pathname === '/grillz-builder' ? 'nav-link-active' : ''
-                }`}
-              >
-                GRILLZ BUILDER
-              </Link>
-              <Link
-                href="/bespoke-builder"
-                className={`nav-link ${
-                  pathname === '/bespoke-builder' ? 'nav-link-active' : ''
-                }`}
-              >
-                BESPOKE FINE
-              </Link>
-            </div>
+          <a
+            href="/"
+            className="logo-link"
+            aria-label="22 KARATS Home"
+            onClick={handleLogoClick}
+          >
+            <img
+              src={LOGO_IMAGE}
+              alt="22 KARATS Jewellery & Grillz"
+              className={`logo-img ${logoSpinning ? 'spinning' : ''}`}
+            />
+          </a>
 
-            <a
-              href="/"
-              className="logo-link"
-              aria-label="22 KARATS Home"
-              onClick={handleLogoClick}
-            >
-              <img
-                src={LOGO_IMAGE}
-                alt="22 KARATS Jewellery & Grillz"
-                className={`logo-img ${logoSpinning ? 'spinning' : ''}`}
-              />
-            </a>
-
-            <div className="nav-group">
-              <button
-                type="button"
-                className="nav-link"
-                onClick={() => navigateToSection('how-it-works')}
-              >
-                HOW IT WORKS
-              </button>
-              <button
-                type="button"
-                className="nav-link"
-                onClick={() => navigateToSection('buy-sell-trade')}
-              >
-                SHOWROOM
-              </button>
-            </div>
-          </nav>
-
-          {/* Right Tools */}
           <div className="header-right-tools">
             <button
               type="button"
@@ -169,7 +119,7 @@ export function SiteHeader({
               aria-label="Book Consultation or Custom Quote"
               onClick={() => setAppointmentOpen(true)}
             >
-              <User size={19} />
+              <User size={18} />
             </button>
             <button
               type="button"
@@ -177,7 +127,7 @@ export function SiteHeader({
               aria-label="Saved pieces"
               onClick={() => navigateToSection('grillz-collection')}
             >
-              <Heart size={19} />
+              <Heart size={18} />
               {wishlist.length > 0 && (
                 <span className="badge-count">{wishlist.length}</span>
               )}
@@ -188,12 +138,59 @@ export function SiteHeader({
               aria-label="Cart"
               onClick={() => setBagOpen(true)}
             >
-              <ShoppingBag size={17} />
+              <ShoppingBag size={16} />
               <span className="header-btn-label">Cart</span>
               <span className="badge-count">{bagItems.length}</span>
             </button>
           </div>
         </div>
+
+        {/* Second Row: Clean Horizontal Editorial Nav Bar */}
+        <nav className="desktop-subnav" aria-label="Primary navigation">
+          <Link
+            href="/grillz-builder"
+            className={`nav-link nav-link-gold ${
+              pathname === '/grillz-builder' ? 'nav-link-active' : ''
+            }`}
+          >
+            CUSTOM GRILLZ BUILDER
+          </Link>
+          <Link
+            href="/bespoke-builder?type=engagement"
+            className={`nav-link nav-link-gold ${
+              pathname === '/bespoke-builder' ? 'nav-link-active' : ''
+            }`}
+          >
+            BESPOKE RING BUILDER
+          </Link>
+          <Link href="/bespoke-builder?type=wedding" className="nav-link">
+            WEDDING BANDS
+          </Link>
+          <Link href="/bespoke-builder?type=earrings" className="nav-link">
+            EARRINGS
+          </Link>
+          <button
+            type="button"
+            className="nav-link"
+            onClick={() => navigateToSection('grillz-collection')}
+          >
+            GRILLZ GALLERY
+          </button>
+          <button
+            type="button"
+            className="nav-link"
+            onClick={() => navigateToSection('how-it-works')}
+          >
+            HOW IT WORKS
+          </button>
+          <button
+            type="button"
+            className="nav-link"
+            onClick={() => navigateToSection('buy-sell-trade')}
+          >
+            1 WARSTONE LANE
+          </button>
+        </nav>
 
         {/* Expandable Search Bar */}
         {searchOpen && onSearchChange && (
