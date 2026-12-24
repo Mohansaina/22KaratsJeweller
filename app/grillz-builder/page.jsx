@@ -36,6 +36,8 @@ export default function GrillzBuilderPage() {
   const [moldKit, setMoldKit] = useState(true);
   const [rushProduction, setRushProduction] = useState(false);
   const [engraving, setEngraving] = useState('');
+  const [hoveredToothId, setHoveredToothId] = useState(null);
+  const [mirrorSymmetry, setMirrorSymmetry] = useState(false);
 
   // Collapsible step state (helpful on mobile; all open by default on desktop)
   const [openSteps, setOpenSteps] = useState({
@@ -50,13 +52,30 @@ export default function GrillzBuilderPage() {
     setOpenSteps((prev) => ({ ...prev, [stepNum]: !prev[stepNum] }));
   };
 
+  const getMirrorToothId = (toothId) => {
+    if (toothId.includes('-R')) return toothId.replace('-R', '-L');
+    if (toothId.includes('-L')) return toothId.replace('-L', '-R');
+    return toothId;
+  };
+
   const toggleTooth = (toothId) => {
     setActivePreset('custom');
-    setSelectedTeeth((prev) =>
-      prev.includes(toothId)
+    const mirrorId = getMirrorToothId(toothId);
+    setSelectedTeeth((prev) => {
+      const isRemoving = prev.includes(toothId);
+      if (mirrorSymmetry && mirrorId !== toothId) {
+        if (isRemoving) {
+          return prev.filter((id) => id !== toothId && id !== mirrorId);
+        }
+        const next = new Set(prev);
+        next.add(toothId);
+        next.add(mirrorId);
+        return Array.from(next);
+      }
+      return isRemoving
         ? prev.filter((id) => id !== toothId)
-        : [...prev, toothId]
-    );
+        : [...prev, toothId];
+    });
   };
 
   const applyPreset = (preset) => {
@@ -127,27 +146,27 @@ export default function GrillzBuilderPage() {
   };
 
   const PHOTO_TOOTH_MAP = {
-    'T-R5': { x: 42, y: 147, w: 11, h: 29, arch: 'top', type: 'molar' },
-    'T-R4': { x: 53, y: 143, w: 14, h: 35, arch: 'top', type: 'premolar' },
-    'T-R3': { x: 67, y: 136, w: 22, h: 50, arch: 'top', type: 'canine' },
-    'T-R2': { x: 90, y: 137, w: 26, h: 44, arch: 'top', type: 'incisor' },
-    'T-R1': { x: 117, y: 133, w: 32, h: 48, arch: 'top', type: 'central' },
-    'T-L1': { x: 151, y: 133, w: 32, h: 48, arch: 'top', type: 'central' },
-    'T-L2': { x: 184, y: 137, w: 26, h: 44, arch: 'top', type: 'incisor' },
-    'T-L3': { x: 211, y: 136, w: 22, h: 50, arch: 'top', type: 'canine' },
-    'T-L4': { x: 233, y: 143, w: 14, h: 35, arch: 'top', type: 'premolar' },
-    'T-L5': { x: 247, y: 147, w: 11, h: 29, arch: 'top', type: 'molar' },
+    'T-R5': { x: 43, y: 151, w: 11, h: 27, arch: 'top', type: 'molar' },
+    'T-R4': { x: 53, y: 145, w: 12, h: 33, arch: 'top', type: 'premolar' },
+    'T-R3': { x: 65, y: 137, w: 21, h: 49, arch: 'top', type: 'canine' },
+    'T-R2': { x: 87, y: 139, w: 24, h: 40, arch: 'top', type: 'incisor' },
+    'T-R1': { x: 112, y: 134, w: 37, h: 47, arch: 'top', type: 'central' },
+    'T-L1': { x: 151, y: 134, w: 37, h: 47, arch: 'top', type: 'central' },
+    'T-L2': { x: 189, y: 139, w: 24, h: 40, arch: 'top', type: 'incisor' },
+    'T-L3': { x: 214, y: 137, w: 21, h: 49, arch: 'top', type: 'canine' },
+    'T-L4': { x: 235, y: 145, w: 12, h: 33, arch: 'top', type: 'premolar' },
+    'T-L5': { x: 246, y: 151, w: 11, h: 27, arch: 'top', type: 'molar' },
 
-    'B-R5': { x: 56, y: 223, w: 13, h: 29, arch: 'bottom', type: 'molar' },
-    'B-R4': { x: 69, y: 223, w: 16, h: 35, arch: 'bottom', type: 'premolar' },
-    'B-R3': { x: 86, y: 223, w: 22, h: 44, arch: 'bottom', type: 'canine' },
-    'B-R2': { x: 109, y: 224, w: 20, h: 45, arch: 'bottom', type: 'incisor' },
-    'B-R1': { x: 130, y: 225, w: 19, h: 46, arch: 'bottom', type: 'central' },
-    'B-L1': { x: 151, y: 225, w: 19, h: 46, arch: 'bottom', type: 'central' },
-    'B-L2': { x: 171, y: 224, w: 20, h: 45, arch: 'bottom', type: 'incisor' },
-    'B-L3': { x: 192, y: 223, w: 22, h: 44, arch: 'bottom', type: 'canine' },
-    'B-L4': { x: 215, y: 223, w: 16, h: 35, arch: 'bottom', type: 'premolar' },
-    'B-L5': { x: 231, y: 223, w: 13, h: 29, arch: 'bottom', type: 'molar' },
+    'B-R5': { x: 50, y: 232, w: 9, h: 24, arch: 'bottom', type: 'molar' },
+    'B-R4': { x: 58, y: 223, w: 19, h: 36, arch: 'bottom', type: 'premolar' },
+    'B-R3': { x: 76, y: 224, w: 25, h: 46, arch: 'bottom', type: 'canine' },
+    'B-R2': { x: 101, y: 228, w: 24, h: 44, arch: 'bottom', type: 'incisor' },
+    'B-R1': { x: 125, y: 230, w: 24, h: 43, arch: 'bottom', type: 'central' },
+    'B-L1': { x: 151, y: 230, w: 24, h: 43, arch: 'bottom', type: 'central' },
+    'B-L2': { x: 175, y: 228, w: 24, h: 44, arch: 'bottom', type: 'incisor' },
+    'B-L3': { x: 199, y: 224, w: 25, h: 46, arch: 'bottom', type: 'canine' },
+    'B-L4': { x: 223, y: 223, w: 19, h: 36, arch: 'bottom', type: 'premolar' },
+    'B-L5': { x: 241, y: 232, w: 9, h: 24, arch: 'bottom', type: 'molar' },
   };
 
   const getAnatomicalToothPath = (box, inset = 0) => {
@@ -195,6 +214,7 @@ export default function GrillzBuilderPage() {
     if (!box) return null;
 
     const isSelected = selectedTeeth.includes(tooth.id);
+    const isHovered = hoveredToothId === tooth.id;
     const isOpenFace = isSelected && styleId === 'open-face';
     const isDeepCut = isSelected && styleId === 'deep-cut';
     const isDiamondCut = isSelected && styleId === 'diamond-cut';
@@ -202,7 +222,7 @@ export default function GrillzBuilderPage() {
       isSelected && (styleId === 'iced-out' || pricing.stone.id !== 'none');
 
     const outerPath = getAnatomicalToothPath(box, 0);
-    const innerPath = getAnatomicalToothPath(box, 3.5);
+    const innerPath = getAnatomicalToothPath(box, 3.8);
     const isYellowOrRose = pricing.metal.tone === 'Yellow' || pricing.metal.tone === 'Rose';
 
     return (
@@ -213,6 +233,10 @@ export default function GrillzBuilderPage() {
         aria-pressed={isSelected}
         aria-label={`${tooth.name} (${isSelected ? 'Selected' : 'Not selected'})`}
         onClick={() => toggleTooth(tooth.id)}
+        onMouseEnter={() => setHoveredToothId(tooth.id)}
+        onMouseLeave={() => setHoveredToothId(null)}
+        onFocus={() => setHoveredToothId(tooth.id)}
+        onBlur={() => setHoveredToothId(null)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -228,13 +252,21 @@ export default function GrillzBuilderPage() {
             isSelected
               ? isYellowOrRose
                 ? pricing.metal.previewFill
-                : 'rgba(255, 255, 255, 0.08)'
-              : 'rgba(6, 6, 6, 0.62)'
+                : 'rgba(255, 255, 255, 0.14)'
+              : isHovered
+                ? 'rgba(207, 167, 94, 0.28)'
+                : 'rgba(6, 6, 6, 0.64)'
           }
-          fillOpacity={isSelected && isYellowOrRose ? 0.52 : 1}
+          fillOpacity={isSelected && isYellowOrRose ? 0.62 : 1}
           style={isSelected && isYellowOrRose ? { mixBlendMode: 'color' } : undefined}
-          stroke={isSelected ? pricing.metal.previewFill : 'rgba(207, 167, 94, 0.25)'}
-          strokeWidth={isSelected ? 1.5 : 0.6}
+          stroke={
+            isHovered
+              ? '#ffffff'
+              : isSelected
+                ? pricing.metal.previewFill
+                : 'rgba(207, 167, 94, 0.22)'
+          }
+          strokeWidth={isHovered ? 1.8 : isSelected ? 1.4 : 0.6}
         />
 
         {/* Open-face cutout window */}
@@ -396,10 +428,29 @@ export default function GrillzBuilderPage() {
                     </text>
                   </svg>
                 </div>
-                <p className="svg-hint">
-                  Tap any tooth on the mould to toggle • {selectedTeeth.length} of 20 teeth
-                  selected
-                </p>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    marginTop: '0.5rem',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <p className="svg-hint" style={{ marginTop: 0, textAlign: 'left' }}>
+                    {hoveredToothId
+                      ? `${[...TOP_TEETH, ...BOTTOM_TEETH].find((t) => t.id === hoveredToothId)?.name} (${selectedTeeth.includes(hoveredToothId) ? 'Selected' : 'Click to add'})`
+                      : `Tap any tooth on the mould • ${selectedTeeth.length}/20 selected`}
+                  </p>
+                  <button
+                    type="button"
+                    className={`mini-filter-pill ${mirrorSymmetry ? 'active' : ''}`}
+                    onClick={() => setMirrorSymmetry((prev) => !prev)}
+                  >
+                    Mirror L ↔ R: {mirrorSymmetry ? 'ON' : 'OFF'}
+                  </button>
+                </div>
               </div>
 
               {/* Live Spec Readout */}
