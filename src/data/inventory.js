@@ -32,7 +32,7 @@ export const SERVICE_PILLARS = [
     caption:
       'Designed and manufactured to order in Birmingham’s Jewellery Quarter—bespoke engagement rings, eternity wedding bands, and fine earrings.',
     mediaType: 'image',
-    image: '/22karats/755878803_17895985695557179_7633978721630560617_n.jpg',
+    image: '/22karats/756609845_17895985704557179_2477068089026735004_n.jpg',
   },
   {
     id: 'pillar-buy-sell-trade',
@@ -193,9 +193,8 @@ export const JEWELRY_ITEMS = [
     description:
       'Bespoke full-eternity wedding band in warm 18ct rose gold, set all the way around with brilliant round-cut diamonds and micro-pavé gallery detailing.',
     mediaType: 'image',
-    image: '/22karats/755878803_17895985695557179_7633978721630560617_n.jpg',
+    image: '/22karats/756609845_17895985704557179_2477068089026735004_n.jpg',
     gallery: [
-      { type: 'image', src: '/22karats/755878803_17895985695557179_7633978721630560617_n.jpg' },
       { type: 'image', src: '/22karats/756609845_17895985704557179_2477068089026735004_n.jpg' },
       { type: 'video', src: '/22karats/AQPA-7eFTfPeFdmZ7SI0JXbvdnE0uW6G1LgI-vv3s_TmQUY7kv247ZBZRE-ge4oXloF7EdFB_CtF8rogNpx46w0kULk7EEPorCnjZtg.mp4' },
     ],
@@ -467,7 +466,7 @@ export const QUICK_EXPERIENCES = [
     cta: 'Explore Bridal & Fine',
     targetId: 'bridal-collection',
     mediaType: 'image',
-    image: '/22karats/755878803_17895985695557179_7633978721630560617_n.jpg',
+    image: '/22karats/756609845_17895985704557179_2477068089026735004_n.jpg',
   },
   {
     id: 'exp-everyday',

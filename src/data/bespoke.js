@@ -15,7 +15,7 @@ export const BESPOKE_CATEGORIES = [
     id: 'wedding',
     label: 'Wedding Bands',
     subtitle: 'Full Eternity, Half Eternity & Classic Court Bands',
-    previewImage: '/22karats/755878803_17895985695557179_7633978721630560617_n.jpg',
+    previewImage: '/22karats/756609845_17895985704557179_2477068089026735004_n.jpg',
     previewType: 'image',
     basePrice: 420,
   },

@@ -260,7 +260,7 @@ export default function HomePage() {
               <div className="experience-media">
                 <MediaRenderer
                   mediaType="image"
-                  src="/22karats/755878803_17895985695557179_7633978721630560617_n.jpg"
+                  src="/22karats/756609845_17895985704557179_2477068089026735004_n.jpg"
                   alt="Custom Wedding Bands"
                 />
                 <span className="experience-eyebrow">Custom Made</span>
