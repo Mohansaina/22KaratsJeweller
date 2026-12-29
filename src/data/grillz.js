@@ -289,68 +289,121 @@ export function calculateGrillzPrice({
   };
 }
 
-export const GRILLZ_SETS = [
+const FEATURED_GRILLZ_SETS = [
   {
     id: 'classic-six',
     name: 'The Classic Six',
     tag: 'Solid',
-    image: '/media/grillz-3d-set.jpg',
+    image: '/grillzsets/set-01.png',
     teeth: ['T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3'],
     metalId: '18ct-yellow',
     styleId: 'solid-classic',
     stoneId: 'none',
   },
   {
-    id: 'open-face-six',
-    name: 'Open Face Six',
-    tag: 'Windows',
-    image: '/22karats/542571208_17847616800557179_6162949729067637278_n.jpg',
-    teeth: ['T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3'],
-    metalId: '14ct-rose',
-    styleId: 'open-face',
-    stoneId: 'none',
-  },
-  {
-    id: 'iced-fangs',
-    name: 'Iced Fangs',
-    tag: 'Fangs',
-    image: '/media/grillz-3d-set.jpg',
-    teeth: ['T-R3', 'T-L3'],
-    metalId: '18ct-white',
-    styleId: 'iced-out',
-    stoneId: 'moissanite',
-  },
-  {
-    id: 'vvs-six',
-    name: 'Iced VVS Six',
+    id: 'iced-six',
+    name: 'Iced Six',
     tag: 'Iced',
-    image: '/media/grillz-3d-set.jpg',
+    image: '/grillzsets/set-02.png',
     teeth: ['T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3'],
     metalId: '18ct-white',
     styleId: 'iced-out',
     stoneId: 'lab-diamond',
   },
   {
-    id: 'top-bottom-six',
-    name: 'Dual 6x6 Set',
-    tag: 'Solid',
-    image: '/media/grillz-3d-set.jpg',
+    id: 'gold-drip',
+    name: 'Gold Drip',
+    tag: 'Carved',
+    image: '/grillzsets/set-03.png',
+    teeth: ['T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3'],
+    metalId: '18ct-yellow',
+    styleId: 'deep-cut',
+    stoneId: 'none',
+  },
+  {
+    id: 'pink-petals',
+    name: 'Pink Petals',
+    tag: 'Iced',
+    image: '/grillzsets/set-04.png',
+    teeth: ['T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3'],
+    metalId: '18ct-white',
+    styleId: 'iced-out',
+    stoneId: 'natural-diamond',
+  },
+  {
+    id: 'full-ice',
+    name: 'Full Ice 6x6',
+    tag: 'Iced',
+    image: '/grillzsets/set-05.png',
     teeth: [
       'T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3',
       'B-R3', 'B-R2', 'B-R1', 'B-L1', 'B-L2', 'B-L3',
     ],
-    metalId: '22ct-yellow',
+    metalId: '18ct-white',
+    styleId: 'iced-out',
+    stoneId: 'moissanite',
+  },
+  {
+    id: 'iced-fangs',
+    name: 'Iced Fangs',
+    tag: 'Fangs',
+    image: '/grillzsets/set-06.png',
+    teeth: ['T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3'],
+    metalId: '18ct-white',
     styleId: 'solid-classic',
+    stoneId: 'moissanite',
+  },
+  {
+    id: 'centre-stones',
+    name: 'Centre Stones',
+    tag: 'Iced',
+    image: '/grillzsets/set-07.png',
+    teeth: ['T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3'],
+    metalId: '18ct-white',
+    styleId: 'iced-out',
+    stoneId: 'natural-diamond',
+  },
+  {
+    id: 'hammered-six',
+    name: 'Nugget Carved Six',
+    tag: 'Carved',
+    image: '/grillzsets/set-08.png',
+    teeth: ['T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3'],
+    metalId: '18ct-yellow',
+    styleId: 'diamond-cut',
     stoneId: 'none',
   },
   {
-    id: 'single-cap',
-    name: 'Single Gold Cap',
-    tag: 'Solid',
-    image: '/media/grillz-3d-set.jpg',
-    teeth: ['T-R2'],
-    metalId: '18ct-yellow',
-    styleId: 'solid-classic',
-    stoneId: 'none',
+    id: 'rose-full-ice',
+    name: 'Rose Full Ice',
+    tag: 'Iced',
+    image: '/grillzsets/set-09.png',
+    teeth: [
+      'T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3',
+      'B-R3', 'B-R2', 'B-R1', 'B-L1', 'B-L2', 'B-L3',
+    ],
+    metalId: '18ct-rose',
+    styleId: 'iced-out',
+    stoneId: 'lab-diamond',
   },
 ];
+
+const EXTRA_SET_TAGS = ['Solid', 'Carved', 'Iced', 'Windows', 'Fangs'];
+
+const EXTRA_GRILLZ_SETS = Array.from({ length: 39 }, (_, idx) => {
+  const num = idx + 11; // set-11..set-49
+  const padded = String(num).padStart(2, '0');
+  const tag = EXTRA_SET_TAGS[idx % EXTRA_SET_TAGS.length];
+  return {
+    id: `signature-set-${padded}`,
+    name: `22K Custom #${num}`,
+    tag,
+    image: `/grillzsets/set-${padded}.png`,
+    teeth: ['T-R3', 'T-R2', 'T-R1', 'T-L1', 'T-L2', 'T-L3'],
+    metalId: idx % 3 === 0 ? '18ct-yellow' : idx % 3 === 1 ? '18ct-white' : '18ct-rose',
+    styleId: tag === 'Iced' ? 'iced-out' : tag === 'Windows' ? 'open-face' : tag === 'Carved' ? 'diamond-cut' : 'solid-classic',
+    stoneId: tag === 'Iced' ? 'moissanite' : 'none',
+  };
+});
+
+export const GRILLZ_SETS = [...FEATURED_GRILLZ_SETS, ...EXTRA_GRILLZ_SETS];

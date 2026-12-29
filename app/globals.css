@@ -2872,12 +2872,12 @@ body,
 /* ==================== FULL-SCREEN 3D GRILLZ STUDIO (KG STYLE) ==================== */
 .kg-studio-shell {
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 38%, #181822 0%, #060608 75%, #030304 100%);
+  background: #020203;
   color: #fffdf8;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  overflow: hidden;
+  overflow-x: hidden;
   padding-bottom: 1rem;
 }
 
@@ -2885,7 +2885,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1.5rem;
+  padding: 1rem 1.5rem 0.65rem;
   z-index: 20;
 }
 

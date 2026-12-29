@@ -52,7 +52,7 @@ export default function GrillzBuilderPage() {
 
   const [hoveredToothId, setHoveredToothId] = useState(null);
   const [mirrorSymmetry, setMirrorSymmetry] = useState(false);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
 
   const getMirrorToothId = (toothId) => {
@@ -111,6 +111,8 @@ export default function GrillzBuilderPage() {
     [selectedTeeth, metalId, styleId, stoneId, moldKit, rushProduction]
   );
 
+  const selectedSet =
+    GRILLZ_SETS.find((s) => s.id === activeSetId) || GRILLZ_SETS[0];
   const selectedFinish =
     FINISH_OPTIONS.find((f) => f.id === finishId) || FINISH_OPTIONS[0];
   const teethSummary = formatToothSummary(selectedTeeth);
@@ -213,6 +215,7 @@ export default function GrillzBuilderPage() {
       <main className="kg-stage" style={{ padding: 0, position: 'relative' }}>
         <div style={{ width: '100%', height: '100%', flex: 1, minHeight: '340px' }}>
           <Grillz3DCanvas
+            activeSetImage={selectedSet.image}
             selectedTeeth={selectedTeeth}
             metalId={metalId}
             styleId={styleId}
@@ -239,7 +242,7 @@ export default function GrillzBuilderPage() {
           {activeTab === 'sets' && (
             <>
               <div className="kg-filter-row">
-                {['All', 'Solid', 'Iced', 'Windows', 'Fangs', 'Under £1,000'].map((f) => (
+                {['All', 'Carved', 'Solid', 'Iced', 'Windows', 'Fangs', 'Under £1,000'].map((f) => (
                   <button
                     key={f}
                     type="button"

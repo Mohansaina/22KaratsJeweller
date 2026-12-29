@@ -2,138 +2,90 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { TOP_TEETH, BOTTOM_TEETH } from '../data/grillz';
+import { TOP_TEETH } from '../data/grillz';
 
-function getMetalHex(metalId) {
-  if (metalId.includes('white')) return 0xebeff5;
-  if (metalId.includes('rose')) return 0xe3a088;
-  if (metalId.startsWith('22ct')) return 0xf2c249;
-  if (metalId.startsWith('18ct')) return 0xead18f;
-  if (metalId.startsWith('14ct')) return 0xe4c67a;
-  return 0xd9be7e; // 9ct
-}
+function createKeyedAlphaTexture(image) {
+  const canvas = document.createElement('canvas');
+  const w = image.width || 512;
+  const h = image.height || 300;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
 
-function getFinishRoughness(finishId) {
-  if (finishId === 'brushed-matte') return 0.28;
-  if (finishId === 'hammered') return 0.19;
-  return 0.055; // high-polish
-}
+  ctx.drawImage(image, 0, 0, w, h);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
 
-function createStudioEnvTexture(renderer) {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x050507);
-
-  // Studio softbox panels for liquid-gold mirror reflections
-  const panelGeo = new THREE.PlaneGeometry(10, 4);
-  const brightMat = new THREE.MeshBasicMaterial({ color: 0xfff9eb, side: THREE.DoubleSide });
-  const warmMat = new THREE.MeshBasicMaterial({ color: 0xffe6b3, side: THREE.DoubleSide });
-  const coolMat = new THREE.MeshBasicMaterial({ color: 0xdbe6f5, side: THREE.DoubleSide });
-
-  const topPanel = new THREE.Mesh(panelGeo, brightMat);
-  topPanel.position.set(0, 7, 3);
-  topPanel.rotation.x = Math.PI / 2.6;
-  envScene.add(topPanel);
-
-  const leftPanel = new THREE.Mesh(new THREE.PlaneGeometry(5, 8), warmMat);
-  leftPanel.position.set(-7, 2, 4);
-  leftPanel.rotation.y = Math.PI / 3;
-  envScene.add(leftPanel);
-
-  const rightPanel = new THREE.Mesh(new THREE.PlaneGeometry(5, 8), coolMat);
-  rightPanel.position.set(7, 2, 4);
-  rightPanel.rotation.y = -Math.PI / 3;
-  envScene.add(rightPanel);
-
-  const backRim = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), brightMat);
-  backRim.position.set(0, 4, -6);
-  envScene.add(backRim);
-
-  const rt = pmrem.fromScene(envScene, 0.035);
-  pmrem.dispose();
-  return rt.texture;
-}
-
-function createToothCrownGeometry(type, arch) {
-  const shape = new THREE.Shape();
-  let w = 0.44;
-  let h = 0.62;
-
-  if (type === 'central') {
-    w = 0.56;
-    h = 0.72;
-  } else if (type === 'incisor') {
-    w = 0.43;
-    h = 0.62;
-  } else if (type === 'canine') {
-    w = 0.42;
-    h = 0.74;
-  } else if (type === 'premolar') {
-    w = 0.4;
-    h = 0.56;
-  } else if (type === 'molar') {
-    w = 0.42;
-    h = 0.52;
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const maxC = Math.max(r, g, b);
+    // Only key out pure-black studio background (<= 16), keeping dark metallic reflections 100% opaque
+    let alpha = 255;
+    if (maxC <= 8) {
+      alpha = 0;
+    } else if (maxC < 20) {
+      alpha = Math.round(((maxC - 8) / 12) * 255);
+    }
+    data[i] = alpha;
+    data[i + 1] = alpha;
+    data[i + 2] = alpha;
+    data[i + 3] = 255;
   }
 
-  const hw = w / 2;
-  const hh = h / 2;
-
-  if (arch === 'top') {
-    // Rounded gum-line dome at top, slight curve at biting edge
-    const tipDrop = type === 'canine' ? 0.08 : 0.01;
-    shape.moveTo(-hw * 0.92, -hh + 0.04);
-    shape.quadraticCurveTo(0, -hh - tipDrop, hw * 0.92, -hh + 0.04);
-    shape.bezierCurveTo(hw * 1.04, -hh * 0.2, hw * 0.98, hh * 0.45, hw * 0.78, hh * 0.85);
-    shape.quadraticCurveTo(0, hh * 1.15, -hw * 0.78, hh * 0.85);
-    shape.bezierCurveTo(-hw * 0.98, hh * 0.45, -hw * 1.04, -hh * 0.2, -hw * 0.92, -hh + 0.04);
-  } else {
-    // Bottom arch: biting edge at top, rounded gum collar at bottom
-    const tipRise = type === 'canine' ? 0.07 : 0.01;
-    shape.moveTo(-hw * 0.88, hh - 0.04);
-    shape.quadraticCurveTo(0, hh + tipRise, hw * 0.88, hh - 0.04);
-    shape.bezierCurveTo(hw * 1.02, hh * 0.2, hw * 0.96, -hh * 0.45, hw * 0.76, -hh * 0.85);
-    shape.quadraticCurveTo(0, -hh * 1.12, -hw * 0.76, -hh * 0.85);
-    shape.bezierCurveTo(-hw * 0.96, -hh * 0.45, -hw * 1.02, hh * 0.2, -hw * 0.88, hh - 0.04);
-  }
-
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.22,
-    bevelEnabled: true,
-    bevelSegments: 7,
-    steps: 2,
-    bevelSize: 0.095,
-    bevelThickness: 0.16,
-    curveSegments: 18,
-  });
-
-  geo.center();
-  return { geo, w, h };
+  ctx.putImageData(imgData, 0, 0);
+  const alphaTex = new THREE.CanvasTexture(canvas);
+  alphaTex.needsUpdate = true;
+  return alphaTex;
 }
+
+function getMetalTintColor(metalId) {
+  if (metalId.includes('white')) return new THREE.Color(0xf4f6fa);
+  if (metalId.includes('rose')) return new THREE.Color(0xf0b29c);
+  if (metalId.startsWith('22ct')) return new THREE.Color(0xffcf54);
+  if (metalId.startsWith('18ct')) return new THREE.Color(0xffffff);
+  if (metalId.startsWith('14ct')) return new THREE.Color(0xf7dc96);
+  return new THREE.Color(0xe8d4a2);
+}
+
+// Symmetric, centered U-coordinates matching grillzsets/set-01..49
+const SYMMETRIC_TOOTH_U = {
+  'T-R3': [0.06, 0.18],
+  'T-R2': [0.18, 0.31],
+  'T-R1': [0.31, 0.50],
+  'T-L1': [0.50, 0.69],
+  'T-L2': [0.69, 0.82],
+  'T-L3': [0.82, 0.94],
+};
 
 export default function Grillz3DCanvas({
+  activeSetImage = '/grillzsets/set-01.png',
   selectedTeeth,
   metalId,
   styleId,
-  finishId,
   stoneId,
-  autoRotate = true,
+  autoRotate = false,
   resetSignal = 0,
   onToggleTooth,
   onHoverTooth,
 }) {
   const containerRef = useRef(null);
   const sceneDataRef = useRef({
-    toothMeshes: new Map(),
+    archMesh: null,
+    archMat: null,
+    toothZones: new Map(),
     controls: null,
     camera: null,
+    textureLoader: null,
+    currentTexture: null,
+    currentAlpha: null,
+    transitionStart: 0,
   });
 
-  // Keep latest callbacks in refs so Three.js event listeners never go stale
-  const callbacksRef = useRef({ onToggleTooth, onHoverTooth });
-  callbacksRef.current = { onToggleTooth, onHoverTooth };
+  const callbacksRef = useRef({ onToggleTooth, onHoverTooth, selectedTeeth });
+  callbacksRef.current = { onToggleTooth, onHoverTooth, selectedTeeth };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -143,8 +95,8 @@ export default function Grillz3DCanvas({
     const height = container.clientHeight || 420;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.35, 6.4);
+    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
+    camera.position.set(0, 0.05, 4.7);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -153,140 +105,148 @@ export default function Grillz3DCanvas({
     });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    const envMap = createStudioEnvTexture(renderer);
-    scene.environment = envMap;
-
-    // Subtle key & rim lights
-    const keyLight = new THREE.DirectionalLight(0xfff6e0, 1.4);
-    keyLight.position.set(3, 5, 5);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0xd8e6ff, 0.9);
-    rimLight.position.set(-4, 2, -4);
-    scene.add(rimLight);
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
     const archGroup = new THREE.Group();
     scene.add(archGroup);
 
-    const toothMeshes = new Map();
+    const radius = 2.4;
+    const totalSpan = Math.PI * 0.54; // arc length = 4.07
+    const archHeight = 2.45; // 4.07 / 2.45 = 1.66 (exact aspect ratio of grillz images)
+    const thetaStart = -totalSpan / 2;
+
+    // Single seamless curved 3D arch mesh (zero slice seams)
+    const archGeo = new THREE.CylinderGeometry(
+      radius,
+      radius * 0.97,
+      archHeight,
+      64,
+      1,
+      true,
+      thetaStart,
+      totalSpan
+    );
+
+    const archMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      side: THREE.DoubleSide,
+      transparent: true,
+      alphaTest: 0.04,
+      toneMapped: false,
+    });
+
+    const archMesh = new THREE.Mesh(archGeo, archMat);
+    archMesh.position.set(0, 0, -radius * 0.84);
+    archGroup.add(archMesh);
+
+    const textureLoader = new THREE.TextureLoader();
+    const texture = textureLoader.load(activeSetImage, (loadedTex) => {
+      loadedTex.anisotropy = maxAniso;
+      loadedTex.minFilter = THREE.LinearFilter;
+      loadedTex.magFilter = THREE.LinearFilter;
+      loadedTex.generateMipmaps = false;
+      const alphaTex = createKeyedAlphaTexture(loadedTex.image);
+      archMat.map = loadedTex;
+      archMat.alphaMap = alphaTex;
+      archMat.needsUpdate = true;
+      sceneDataRef.current.currentAlpha = alphaTex;
+    });
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    // Accurate symmetric tooth hit-zones slightly in front of the arch
+    const toothZones = new Map();
     const interactiveMeshes = [];
+    const top6 = TOP_TEETH.filter((t) => SYMMETRIC_TOOTH_U[t.id]);
 
-    const buildArch = (teethList, archType) => {
-      const count = teethList.length; // 10
-      const yBase = archType === 'top' ? 0.54 : -0.54;
-      const radiusX = 2.05;
-      const radiusZ = 1.45;
+    top6.forEach((tooth) => {
+      const [u0, u1] = SYMMETRIC_TOOTH_U[tooth.id];
+      const zStart = thetaStart + u0 * totalSpan;
+      const zLen = (u1 - u0) * totalSpan;
 
-      teethList.forEach((tooth, idx) => {
-        // Angle from -52 deg (right) to +52 deg (left)
-        const norm = (idx / (count - 1)) * 2 - 1; // -1..1
-        const theta = norm * 1.02;
-
-        const { geo, w, h } = createToothCrownGeometry(tooth.type, archType);
-
-        const metalMat = new THREE.MeshPhysicalMaterial({
-          color: 0xead18f,
-          metalness: 1.0,
-          roughness: 0.06,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.05,
-          envMapIntensity: 1.65,
-        });
-
-        const mesh = new THREE.Mesh(geo, metalMat);
-        mesh.position.set(
-          Math.sin(theta) * radiusX,
-          yBase + (archType === 'top' ? Math.abs(norm) * 0.06 : -Math.abs(norm) * 0.06),
-          (Math.cos(theta) - 1) * radiusZ + 0.55
-        );
-        mesh.rotation.y = theta;
-        mesh.userData = { toothId: tooth.id, tooth };
-
-        // Optional Open-Face window insert
-        const windowGeo = new THREE.PlaneGeometry(w * 0.58, h * 0.62);
-        const windowMat = new THREE.MeshStandardMaterial({
-          color: 0xf4efe6,
-          roughness: 0.25,
-          metalness: 0.05,
-        });
-        const windowMesh = new THREE.Mesh(windowGeo, windowMat);
-        windowMesh.position.z = 0.27;
-        windowMesh.visible = false;
-        mesh.add(windowMesh);
-
-        // Optional Deep-Cut horizontal bar
-        const barGeo = new THREE.BoxGeometry(w * 0.92, 0.06, 0.06);
-        const barMat = new THREE.MeshStandardMaterial({
-          color: 0x111115,
-          roughness: 0.4,
-          metalness: 0.8,
-        });
-        const barMesh = new THREE.Mesh(barGeo, barMat);
-        barMesh.position.z = 0.26;
-        barMesh.visible = false;
-        mesh.add(barMesh);
-
-        // Optional Iced-Out 3D Diamond Pavé cluster
-        const diamondGroup = new THREE.Group();
-        const gemGeo = new THREE.OctahedronGeometry(0.052, 0);
-        const gemMat = new THREE.MeshPhysicalMaterial({
-          color: 0xffffff,
-          metalness: 0.1,
-          roughness: 0.02,
-          clearcoat: 1.0,
-          envMapIntensity: 2.8,
-        });
-        const offsets = [
-          [-0.1, 0.14],
-          [0.1, 0.14],
-          [0, 0.02],
-          [-0.11, -0.11],
-          [0.11, -0.11],
-          [0, -0.21],
-        ];
-        offsets.forEach(([ox, oy]) => {
-          const gem = new THREE.Mesh(gemGeo, gemMat);
-          gem.position.set(ox, oy, 0.27);
-          diamondGroup.add(gem);
-        });
-        diamondGroup.visible = false;
-        mesh.add(diamondGroup);
-
-        archGroup.add(mesh);
-        interactiveMeshes.push(mesh);
-        toothMeshes.set(tooth.id, {
-          mesh,
-          metalMat,
-          windowMesh,
-          barMesh,
-          diamondGroup,
-        });
+      const zoneGeo = new THREE.CylinderGeometry(
+        radius + 0.015,
+        radius * 0.96 + 0.015,
+        archHeight * 0.66,
+        12,
+        1,
+        true,
+        zStart,
+        zLen
+      );
+      const zoneMat = new THREE.MeshBasicMaterial({
+        color: 0x050507,
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
       });
-    };
 
-    buildArch(TOP_TEETH, 'top');
-    buildArch(BOTTOM_TEETH, 'bottom');
+      const zoneMesh = new THREE.Mesh(zoneGeo, zoneMat);
+      zoneMesh.position.set(0, 0.04, -radius * 0.84);
+      zoneMesh.userData = { toothId: tooth.id };
+
+      // Optional Iced-Out diamond accents per tooth
+      const diamondGroup = new THREE.Group();
+      const gemGeo = new THREE.OctahedronGeometry(0.036, 0);
+      const gemMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xdde8f8,
+        emissiveIntensity: 0.5,
+        roughness: 0.05,
+        metalness: 0.2,
+      });
+      const midTheta = zStart + zLen / 2;
+      [-0.12, 0.12].forEach((dy) => {
+        const gem = new THREE.Mesh(gemGeo, gemMat);
+        gem.position.set(
+          Math.sin(midTheta) * (radius + 0.03),
+          dy,
+          Math.cos(midTheta) * (radius + 0.03)
+        );
+        diamondGroup.add(gem);
+      });
+      diamondGroup.visible = false;
+      zoneMesh.add(diamondGroup);
+
+      archGroup.add(zoneMesh);
+      interactiveMeshes.push(zoneMesh);
+      toothZones.set(tooth.id, { zoneMesh, zoneMat, diamondGroup });
+    });
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
+    controls.dampingFactor = 0.07;
     controls.enablePan = false;
-    controls.minDistance = 3.8;
-    controls.maxDistance = 9.5;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 7.5;
+    controls.minPolarAngle = Math.PI * 0.34;
+    controls.maxPolarAngle = Math.PI * 0.66;
+    controls.minAzimuthAngle = -Math.PI * 0.35;
+    controls.maxAzimuthAngle = Math.PI * 0.35;
     controls.autoRotate = autoRotate;
-    controls.autoRotateSpeed = 1.15;
+    controls.autoRotateSpeed = 0.9;
 
-    sceneDataRef.current = { toothMeshes, controls, camera };
+    sceneDataRef.current = {
+      archMesh,
+      archMat,
+      toothZones,
+      controls,
+      camera,
+      textureLoader,
+      maxAniso,
+      currentTexture: texture,
+      currentAlpha: null,
+      transitionStart: 0,
+    };
 
-    // Raycaster for hover + click-to-toggle tooth
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
+    let hoveredId = null;
 
     const getHitTooth = (clientX, clientY) => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -295,6 +255,23 @@ export default function Grillz3DCanvas({
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes, false);
       return hits.length > 0 ? hits[0].object.userData.toothId : null;
+    };
+
+    const updateHoverVisuals = (hitId) => {
+      hoveredId = hitId;
+      const latestSelected = callbacksRef.current.selectedTeeth || [];
+      toothZones.forEach(({ zoneMat }, tid) => {
+        const isSel = latestSelected.includes(tid);
+        if (tid === hitId) {
+          zoneMat.color.setHex(0xe4d9b1);
+          zoneMat.opacity = 0.16;
+        } else if (!isSel) {
+          zoneMat.color.setHex(0x040406);
+          zoneMat.opacity = 0.72;
+        } else {
+          zoneMat.opacity = 0;
+        }
+      });
     };
 
     const handlePointerDown = (e) => {
@@ -314,6 +291,9 @@ export default function Grillz3DCanvas({
     const handlePointerMove = (e) => {
       const hitId = getHitTooth(e.clientX, e.clientY);
       renderer.domElement.style.cursor = hitId ? 'pointer' : 'grab';
+      if (hitId !== hoveredId) {
+        updateHoverVisuals(hitId);
+      }
       if (callbacksRef.current.onHoverTooth) {
         callbacksRef.current.onHoverTooth(hitId);
       }
@@ -336,6 +316,21 @@ export default function Grillz3DCanvas({
     let animId = 0;
     const animate = () => {
       animId = requestAnimationFrame(animate);
+      const tStart = sceneDataRef.current.transitionStart;
+      if (tStart > 0) {
+        const elapsed = performance.now() - tStart;
+        const duration = 380;
+        const progress = Math.min(1, elapsed / duration);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const s = 0.82 + 0.18 * ease;
+        archGroup.scale.set(s, s, s);
+        archGroup.rotation.y = (1 - ease) * 0.35;
+        if (progress >= 1) {
+          sceneDataRef.current.transitionStart = 0;
+          archGroup.scale.set(1, 1, 1);
+          archGroup.rotation.y = 0;
+        }
+      }
       controls.update();
       renderer.render(scene, camera);
     };
@@ -348,59 +343,67 @@ export default function Grillz3DCanvas({
       renderer.domElement.removeEventListener('pointerup', handlePointerUp);
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
       controls.dispose();
-      envMap.dispose();
+      if (sceneDataRef.current.currentTexture) sceneDataRef.current.currentTexture.dispose();
+      if (sceneDataRef.current.currentAlpha) sceneDataRef.current.currentAlpha.dispose();
       renderer.dispose();
     };
   }, []);
 
-  // Update 3D materials & visibility whenever user changes teeth, metal, style, or finish
+  // Swap 3D arch texture whenever user clicks a different set
   useEffect(() => {
-    const { toothMeshes, controls } = sceneDataRef.current;
-    if (!toothMeshes.size) return;
+    const { archMat, textureLoader, maxAniso, currentTexture, currentAlpha } = sceneDataRef.current;
+    if (!textureLoader || !archMat) return;
 
-    const metalHex = getMetalHex(metalId);
-    const roughness = getFinishRoughness(finishId);
-    const isOpenFace = styleId === 'open-face';
-    const isDeepCut = styleId === 'deep-cut';
+    const nextTex = textureLoader.load(activeSetImage, (loadedTex) => {
+      loadedTex.anisotropy = maxAniso || 8;
+      loadedTex.minFilter = THREE.LinearFilter;
+      loadedTex.magFilter = THREE.LinearFilter;
+      loadedTex.generateMipmaps = false;
+      const alphaTex = createKeyedAlphaTexture(loadedTex.image);
+      archMat.map = nextTex;
+      archMat.alphaMap = alphaTex;
+      archMat.needsUpdate = true;
+      sceneDataRef.current.transitionStart = performance.now();
+      if (currentTexture && currentTexture !== nextTex) currentTexture.dispose();
+      if (currentAlpha && currentAlpha !== alphaTex) currentAlpha.dispose();
+      sceneDataRef.current.currentTexture = nextTex;
+      sceneDataRef.current.currentAlpha = alphaTex;
+    });
+    nextTex.colorSpace = THREE.SRGBColorSpace;
+  }, [activeSetImage]);
+
+  useEffect(() => {
+    const { archMat, toothZones, controls } = sceneDataRef.current;
+    if (!archMat) return;
+
+    const tint = getMetalTintColor(metalId);
     const isIced = styleId === 'iced-out' || (stoneId && stoneId !== 'none');
 
-    toothMeshes.forEach(({ mesh, metalMat, windowMesh, barMesh, diamondGroup }, toothId) => {
+    archMat.color.copy(tint);
+
+    toothZones.forEach(({ zoneMat, diamondGroup }, toothId) => {
       const isSelected = selectedTeeth.includes(toothId);
-
       if (isSelected) {
-        metalMat.color.setHex(metalHex);
-        metalMat.metalness = 1.0;
-        metalMat.roughness = roughness;
-        metalMat.transparent = false;
-        metalMat.opacity = 1.0;
-        metalMat.envMapIntensity = 1.75;
-        mesh.scale.setScalar(1.0);
+        zoneMat.opacity = 0;
       } else {
-        metalMat.color.setHex(0x2a2a34);
-        metalMat.metalness = 0.15;
-        metalMat.roughness = 0.55;
-        metalMat.transparent = true;
-        metalMat.opacity = 0.22;
-        metalMat.envMapIntensity = 0.35;
-        mesh.scale.setScalar(0.94);
+        zoneMat.color.setHex(0x040406);
+        zoneMat.opacity = 0.72;
       }
-
-      windowMesh.visible = isSelected && isOpenFace;
-      barMesh.visible = isSelected && isDeepCut;
-      diamondGroup.visible = isSelected && isIced && !isOpenFace;
+      if (diamondGroup) {
+        diamondGroup.visible = isSelected && isIced;
+      }
     });
 
     if (controls) {
       controls.autoRotate = autoRotate;
     }
-  }, [selectedTeeth, metalId, styleId, finishId, stoneId, autoRotate]);
+  }, [selectedTeeth, metalId, styleId, stoneId, autoRotate]);
 
-  // Reset camera when user clicks Reset 3D Angle
   useEffect(() => {
     if (resetSignal === 0) return;
     const { camera, controls } = sceneDataRef.current;
     if (camera && controls) {
-      camera.position.set(0, 0.35, 6.4);
+      camera.position.set(0, 0.05, 4.7);
       controls.target.set(0, 0, 0);
       controls.update();
     }
