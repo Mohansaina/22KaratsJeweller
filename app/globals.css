@@ -2867,3 +2867,392 @@ body,
   border: 1px solid rgba(228, 217, 177, 0.28);
   pointer-events: none;
 }
+
+
+/* ==================== FULL-SCREEN 3D GRILLZ STUDIO (KG STYLE) ==================== */
+.kg-studio-shell {
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 38%, #181822 0%, #060608 75%, #030304 100%);
+  color: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding-bottom: 1rem;
+}
+
+.kg-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.5rem;
+  z-index: 20;
+}
+
+.kg-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(53, 53, 68, 0.55);
+  border: 1px solid rgba(228, 217, 177, 0.22);
+  color: #fffdf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.kg-circle-btn:hover {
+  background: rgba(228, 217, 177, 0.2);
+  border-color: #e4d9b1;
+}
+
+.kg-top-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid #e4d9b1;
+  object-fit: cover;
+}
+
+.kg-top-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.kg-cart-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #e4d9b1;
+  color: #1f1f28;
+  font-size: 0.62rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kg-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1150px;
+  padding: 0.5rem 1rem;
+  user-select: none;
+}
+
+.kg-3d-object {
+  width: min(560px, 90vw);
+  transform-style: preserve-3d;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+@keyframes kgAmbientOrbit {
+  0%,
+  100% {
+    transform: rotateX(4deg) rotateY(-10deg) translateY(0px);
+  }
+  50% {
+    transform: rotateX(-3deg) rotateY(10deg) translateY(-6px);
+  }
+}
+
+.kg-ambient-3d {
+  animation: kgAmbientOrbit 7s ease-in-out infinite;
+}
+
+.kg-stage:hover .kg-ambient-3d {
+  animation: none;
+}
+
+.kg-arch-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+}
+
+.kg-stage-hint {
+  margin-top: 0.45rem;
+  font-size: 0.72rem;
+  color: rgba(255, 253, 248, 0.62);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.kg-dock {
+  width: min(1140px, 95vw);
+  margin: 0 auto;
+  background: rgba(24, 24, 32, 0.88);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(228, 217, 177, 0.2);
+  border-radius: 20px;
+  padding: 0.9rem 1.15rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  z-index: 20;
+}
+
+.kg-dock-tray {
+  margin-bottom: 0.85rem;
+}
+
+.kg-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.kg-filter-pill {
+  background: rgba(53, 53, 68, 0.55);
+  border: 1px solid rgba(228, 217, 177, 0.16);
+  color: rgba(255, 253, 248, 0.85);
+  padding: 0.34rem 0.82rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.kg-filter-pill.active,
+.kg-filter-pill:hover {
+  background: #fffdf8;
+  color: #1f1f28;
+  border-color: #fffdf8;
+}
+
+.kg-sets-strip {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.kg-set-card {
+  flex: 0 0 116px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.25rem 0.25rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  color: #fffdf8;
+  transition: var(--transition);
+}
+
+.kg-set-card.active {
+  border-bottom-color: #e4d9b1;
+}
+
+.kg-set-thumb {
+  width: 96px;
+  height: 54px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #060608;
+  margin-bottom: 0.35rem;
+}
+
+.kg-set-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kg-set-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.kg-set-price {
+  font-size: 0.66rem;
+  color: rgba(255, 253, 248, 0.62);
+}
+
+.kg-metal-pill-card {
+  flex: 0 0 130px;
+  background: rgba(53, 53, 68, 0.45);
+  border: 1px solid rgba(228, 217, 177, 0.18);
+  border-radius: 12px;
+  padding: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  color: #fffdf8;
+}
+
+.kg-metal-pill-card.active {
+  border-color: #e4d9b1;
+  background: rgba(228, 217, 177, 0.12);
+}
+
+.kg-metal-coin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.kg-teeth-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.kg-tooth-chip {
+  background: rgba(53, 53, 68, 0.55);
+  border: 1px solid rgba(228, 217, 177, 0.2);
+  color: rgba(255, 253, 248, 0.78);
+  padding: 0.28rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.kg-tooth-chip.active {
+  background: #e4d9b1;
+  color: #1f1f28;
+  border-color: #e4d9b1;
+  font-weight: 600;
+}
+
+.kg-addons-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+}
+
+.kg-addon-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.kg-engraving-input {
+  flex: 1;
+  min-width: 200px;
+  background: rgba(53, 53, 68, 0.55);
+  border: 1px solid rgba(228, 217, 177, 0.24);
+  border-radius: 999px;
+  padding: 0.48rem 0.9rem;
+  color: #fffdf8;
+  font-size: 0.78rem;
+}
+
+.kg-dock-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid rgba(228, 217, 177, 0.14);
+  padding-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.kg-tabs {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+}
+
+.kg-tab-btn {
+  background: none;
+  border: none;
+  color: rgba(255, 253, 248, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.kg-tab-btn.active,
+.kg-tab-btn:hover {
+  color: #e4d9b1;
+}
+
+.kg-finish-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.kg-price-summary {
+  text-align: right;
+}
+
+.kg-price-main {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fffdf8;
+  line-height: 1.1;
+}
+
+.kg-price-sub {
+  font-size: 0.66rem;
+  color: rgba(255, 253, 248, 0.65);
+}
+
+.kg-finish-btn {
+  background: linear-gradient(135deg, #fffdf8 0%, #e4d9b1 100%);
+  color: #1f1f28;
+  border: none;
+  border-radius: 999px;
+  padding: 0.72rem 1.45rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.kg-finish-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(228, 217, 177, 0.35);
+}
+
+@media (max-width: 640px) {
+  .kg-dock {
+    padding: 0.75rem 0.85rem;
+    border-radius: 16px;
+  }
+
+  .kg-tabs {
+    gap: 0.75rem;
+  }
+
+  .kg-finish-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
