@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -30,29 +30,12 @@ import {
 } from '../../src/data/grillz';
 import { LOGO_IMAGE } from '../../src/data/inventory';
 import { useStore } from '../../src/context/StoreContext';
-
-const SET_3D_TEETH_TOP = {
-  'T-R3': { x: 12, y: 23, w: 34, h: 81, arch: 'top' },
-  'T-R2': { x: 44, y: 34, w: 39, h: 73, arch: 'top' },
-  'T-R1': { x: 82, y: 25, w: 63, h: 90, arch: 'top' },
-  'T-L1': { x: 145, y: 25, w: 61, h: 90, arch: 'top' },
-  'T-L2': { x: 204, y: 34, w: 38, h: 72, arch: 'top' },
-  'T-L3': { x: 238, y: 22, w: 32, h: 79, arch: 'top' },
-};
-
-const SET_3D_TEETH_BOTTOM = {
-  'B-R3': { x: 12, y: 60, w: 34, h: 81, arch: 'bottom' },
-  'B-R2': { x: 44, y: 58, w: 39, h: 73, arch: 'bottom' },
-  'B-R1': { x: 82, y: 50, w: 63, h: 90, arch: 'bottom' },
-  'B-L1': { x: 145, y: 50, w: 61, h: 90, arch: 'bottom' },
-  'B-L2': { x: 204, y: 58, w: 38, h: 72, arch: 'bottom' },
-  'B-L3': { x: 238, y: 60, w: 32, h: 79, arch: 'bottom' },
-};
+import Grillz3DCanvas from '../../src/components/Grillz3DCanvas';
 
 export default function GrillzBuilderPage() {
   const { addToCart, bagItems, setBagOpen } = useStore();
 
-  const [activeTab, setActiveTab] = useState('sets'); // 'sets' | 'teeth' | 'style' | 'metal' | 'stones' | 'addons'
+  const [activeTab, setActiveTab] = useState('sets');
   const [setFilter, setSetFilter] = useState('All');
   const [activeSetId, setActiveSetId] = useState('classic-six');
 
@@ -69,13 +52,8 @@ export default function GrillzBuilderPage() {
 
   const [hoveredToothId, setHoveredToothId] = useState(null);
   const [mirrorSymmetry, setMirrorSymmetry] = useState(false);
-
-  // Interactive 3D Orbit / Drag Rotation
-  const [orbit, setOrbit] = useState({ rx: 4, ry: -10 });
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStartRef = useRef({ x: 0, y: 0, rx: 4, ry: -10, moved: false });
-
-  const hasBottomSelected = selectedTeeth.some((id) => id.startsWith('B-'));
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [resetSignal, setResetSignal] = useState(0);
 
   const getMirrorToothId = (toothId) => {
     if (toothId.includes('-R')) return toothId.replace('-R', '-L');
@@ -84,7 +62,6 @@ export default function GrillzBuilderPage() {
   };
 
   const toggleTooth = (toothId) => {
-    if (dragStartRef.current.moved) return;
     const mirrorId = getMirrorToothId(toothId);
     setSelectedTeeth((prev) => {
       const isRemoving = prev.includes(toothId);
@@ -187,196 +164,6 @@ export default function GrillzBuilderPage() {
     );
   };
 
-  const getCrownPath3D = (box, inset = 0) => {
-    const x = box.x + inset;
-    const y = box.y + inset;
-    const w = Math.max(8, box.w - inset * 2);
-    const h = Math.max(10, box.h - inset * 2);
-    const cx = x + w / 2;
-    const r = x + w;
-    const b = y + h;
-    const dome = Math.min(28, h * 0.34);
-
-    if (box.arch === 'top') {
-      return [
-        `M ${x + 2} ${y + dome}`,
-        `Q ${cx} ${y - dome * 0.45} ${r - 2} ${y + dome}`,
-        `C ${r + 1} ${y + h * 0.6} ${r - 2} ${b - 6} ${r - 4} ${b - 2}`,
-        `Q ${cx} ${b + 3} ${x + 4} ${b - 2}`,
-        `C ${x + 2} ${b - 6} ${x - 1} ${y + h * 0.6} ${x + 2} ${y + dome}`,
-        'Z',
-      ].join(' ');
-    }
-
-    return [
-      `M ${x + 4} ${y + 2}`,
-      `Q ${cx} ${y - 3} ${r - 4} ${y + 2}`,
-      `C ${r - 2} ${y + 6} ${r + 1} ${y + h * 0.4} ${r - 2} ${b - dome}`,
-      `Q ${cx} ${b + dome * 0.45} ${x + 2} ${b - dome}`,
-      `C ${x - 1} ${y + h * 0.4} ${x + 2} ${y + 6} ${x + 4} ${y + 2}`,
-      'Z',
-    ].join(' ');
-  };
-
-  const getMetalImageFilter = () => {
-    if (pricing.metal.tone === 'White') {
-      return 'saturate(0.06) brightness(1.12) contrast(1.06)';
-    }
-    if (pricing.metal.tone === 'Rose') {
-      return 'hue-rotate(-24deg) saturate(1.45) brightness(0.98)';
-    }
-    if (pricing.metal.id.startsWith('22ct')) {
-      return 'saturate(1.55) contrast(1.06) brightness(0.96)';
-    }
-    if (pricing.metal.id.startsWith('18ct')) {
-      return 'saturate(1.28) contrast(1.03)';
-    }
-    if (pricing.metal.id.startsWith('9ct')) {
-      return 'saturate(0.85) brightness(1.02)';
-    }
-    return 'saturate(1.1)';
-  };
-
-  const handlePointerDown = (e) => {
-    setIsDragging(true);
-    dragStartRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      rx: orbit.rx,
-      ry: orbit.ry,
-      moved: false,
-    };
-  };
-
-  const handlePointerMove = (e) => {
-    if (!isDragging) return;
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = e.clientY - dragStartRef.current.y;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-      dragStartRef.current.moved = true;
-    }
-    setOrbit({
-      rx: Math.max(-22, Math.min(22, dragStartRef.current.rx - dy * 0.14)),
-      ry: Math.max(-34, Math.min(34, dragStartRef.current.ry + dx * 0.18)),
-    });
-  };
-
-  const handlePointerUp = () => {
-    setIsDragging(false);
-    setTimeout(() => {
-      dragStartRef.current.moved = false;
-    }, 30);
-  };
-
-  const renderToothOverlay3D = (tooth, mapObj) => {
-    const box = mapObj[tooth.id];
-    if (!box) return null;
-
-    const isSelected = selectedTeeth.includes(tooth.id);
-    const isHovered = hoveredToothId === tooth.id;
-    const isOpenFace = isSelected && styleId === 'open-face';
-    const isDeepCut = isSelected && styleId === 'deep-cut';
-    const isDiamondCut = isSelected && styleId === 'diamond-cut';
-    const isIced =
-      isSelected && (styleId === 'iced-out' || pricing.stone.id !== 'none');
-
-    const outerPath = getCrownPath3D(box, 0);
-    const innerPath = getCrownPath3D(box, 5.5);
-
-    return (
-      <g
-        key={tooth.id}
-        role="button"
-        tabIndex={0}
-        aria-pressed={isSelected}
-        aria-label={`${tooth.name} (${isSelected ? 'Selected' : 'Not selected'})`}
-        onClick={() => toggleTooth(tooth.id)}
-        onMouseEnter={() => setHoveredToothId(tooth.id)}
-        onMouseLeave={() => setHoveredToothId(null)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleTooth(tooth.id);
-          }
-        }}
-        style={{ cursor: isDragging ? 'grabbing' : 'pointer', outline: 'none' }}
-      >
-        <path
-          d={outerPath}
-          fill={
-            isSelected
-              ? 'rgba(255, 255, 255, 0.01)'
-              : isHovered
-                ? 'rgba(228, 217, 177, 0.25)'
-                : 'rgba(5, 5, 7, 0.82)'
-          }
-          stroke={
-            isHovered
-              ? '#fffdf8'
-              : isSelected
-                ? 'rgba(228, 217, 177, 0.42)'
-                : 'rgba(228, 217, 177, 0.14)'
-          }
-          strokeWidth={isHovered ? 1.8 : 0.7}
-        />
-
-        {isOpenFace && (
-          <path
-            d={innerPath}
-            fill="rgba(248, 244, 236, 0.92)"
-            stroke={pricing.metal.previewStroke}
-            strokeWidth={1.3}
-          />
-        )}
-
-        {isDeepCut && (
-          <line
-            x1={box.x + 3}
-            y1={box.y + box.h / 2}
-            x2={box.x + box.w - 3}
-            y2={box.y + box.h / 2}
-            stroke="#050507"
-            strokeOpacity={0.85}
-            strokeWidth={3.2}
-          />
-        )}
-
-        {isDiamondCut && (
-          <>
-            <line
-              x1={box.x + 7}
-              y1={box.y + 12}
-              x2={box.x + box.w - 7}
-              y2={box.y + box.h - 12}
-              stroke="#ffffff"
-              strokeWidth={1.3}
-              strokeOpacity={0.82}
-            />
-            <line
-              x1={box.x + box.w - 7}
-              y1={box.y + 12}
-              x2={box.x + 7}
-              y2={box.y + box.h - 12}
-              stroke="#ffffff"
-              strokeWidth={1.3}
-              strokeOpacity={0.82}
-            />
-          </>
-        )}
-
-        {isIced && !isOpenFace && (
-          <>
-            <circle cx={box.x + box.w * 0.35} cy={box.y + box.h * 0.32} r={2.2} fill="#ffffff" />
-            <circle cx={box.x + box.w * 0.65} cy={box.y + box.h * 0.32} r={2.2} fill="#ffffff" />
-            <circle cx={box.x + box.w * 0.5} cy={box.y + box.h * 0.48} r={2.6} fill="#ffffff" />
-            <circle cx={box.x + box.w * 0.35} cy={box.y + box.h * 0.66} r={2.2} fill="#ffffff" />
-            <circle cx={box.x + box.w * 0.65} cy={box.y + box.h * 0.66} r={2.2} fill="#ffffff" />
-          </>
-        )}
-      </g>
-    );
-  };
-
   return (
     <div className="kg-studio-shell">
       {/* TOP BAR */}
@@ -392,10 +179,18 @@ export default function GrillzBuilderPage() {
         <div className="kg-top-actions">
           <button
             type="button"
+            className="kg-filter-pill"
+            onClick={() => setAutoRotate((v) => !v)}
+            style={{ padding: '0.35rem 0.75rem' }}
+          >
+            360° Spin: {autoRotate ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
             className="kg-circle-btn"
             aria-label="Reset 3D View"
             title="Reset 3D Angle"
-            onClick={() => setOrbit({ rx: 4, ry: -10 })}
+            onClick={() => setResetSignal((n) => n + 1)}
           >
             <RotateCcw size={16} />
           </button>
@@ -414,79 +209,26 @@ export default function GrillzBuilderPage() {
         </div>
       </header>
 
-      {/* CENTER 3D ORBIT STAGE */}
-      <main
-        className="kg-stage"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
-        style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
-      >
-        <div
-          className={`kg-3d-object ${!isDragging ? 'kg-ambient-3d' : ''}`}
-          style={{
-            transform: `rotateX(${orbit.rx}deg) rotateY(${orbit.ry}deg)`,
-          }}
-        >
-          <div className="kg-arch-frame">
-            <img
-              src="/media/grillz-3d-set.jpg"
-              alt="22 KARATS 3D Grillz Set"
-              draggable={false}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'contain',
-                display: 'block',
-                filter: getMetalImageFilter(),
-                transition: 'filter 0.3s ease',
-                userSelect: 'none',
-              }}
-            />
-            <svg
-              viewBox="0 0 300 180"
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-              role="group"
-              aria-label="Upper Grillz Teeth"
-            >
-              {TOP_TEETH.map((t) => renderToothOverlay3D(t, SET_3D_TEETH_TOP))}
-            </svg>
-          </div>
-
-          {hasBottomSelected && (
-            <div className="kg-arch-frame" style={{ marginTop: '-1.5rem' }}>
-              <img
-                src="/media/grillz-3d-set.jpg"
-                alt="22 KARATS 3D Bottom Grillz Set"
-                draggable={false}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain',
-                  display: 'block',
-                  transform: 'scaleY(-1)',
-                  filter: getMetalImageFilter(),
-                  transition: 'filter 0.3s ease',
-                  userSelect: 'none',
-                }}
-              />
-              <svg
-                viewBox="0 0 300 180"
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-                role="group"
-                aria-label="Lower Grillz Teeth"
-              >
-                {BOTTOM_TEETH.map((t) => renderToothOverlay3D(t, SET_3D_TEETH_BOTTOM))}
-              </svg>
-            </div>
-          )}
+      {/* CENTER 3D WEBGL STAGE */}
+      <main className="kg-stage" style={{ padding: 0, position: 'relative' }}>
+        <div style={{ width: '100%', height: '100%', flex: 1, minHeight: '340px' }}>
+          <Grillz3DCanvas
+            selectedTeeth={selectedTeeth}
+            metalId={metalId}
+            styleId={styleId}
+            finishId={finishId}
+            stoneId={stoneId}
+            autoRotate={autoRotate}
+            resetSignal={resetSignal}
+            onToggleTooth={toggleTooth}
+            onHoverTooth={setHoveredToothId}
+          />
         </div>
 
-        <div className="kg-stage-hint">
+        <div className="kg-stage-hint" style={{ paddingBottom: '0.5rem' }}>
           {hoveredToothId
             ? `${[...TOP_TEETH, ...BOTTOM_TEETH].find((t) => t.id === hoveredToothId)?.name} — Click to toggle`
-            : `Drag to rotate 3D • Click any tooth to customize • ${teethSummary} • ${pricing.metal.label}`}
+            : `Drag to rotate 360° in 3D • Scroll to zoom • Click any tooth • ${teethSummary} • ${pricing.metal.label}`}
         </div>
       </main>
 
