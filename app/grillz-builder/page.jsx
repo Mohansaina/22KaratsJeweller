@@ -38,6 +38,8 @@ export default function GrillzBuilderPage() {
   const [engraving, setEngraving] = useState('');
   const [hoveredToothId, setHoveredToothId] = useState(null);
   const [mirrorSymmetry, setMirrorSymmetry] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [motion3D, setMotion3D] = useState(true);
 
   // Collapsible step state (helpful on mobile; all open by default on desktop)
   const [openSteps, setOpenSteps] = useState({
@@ -145,72 +147,87 @@ export default function GrillzBuilderPage() {
     );
   };
 
-  const PHOTO_TOOTH_MAP = {
-    'T-R5': { x: 43, y: 151, w: 11, h: 27, arch: 'top', type: 'molar' },
-    'T-R4': { x: 53, y: 145, w: 12, h: 33, arch: 'top', type: 'premolar' },
-    'T-R3': { x: 65, y: 137, w: 21, h: 49, arch: 'top', type: 'canine' },
-    'T-R2': { x: 87, y: 139, w: 24, h: 40, arch: 'top', type: 'incisor' },
-    'T-R1': { x: 112, y: 134, w: 37, h: 47, arch: 'top', type: 'central' },
-    'T-L1': { x: 151, y: 134, w: 37, h: 47, arch: 'top', type: 'central' },
-    'T-L2': { x: 189, y: 139, w: 24, h: 40, arch: 'top', type: 'incisor' },
-    'T-L3': { x: 214, y: 137, w: 21, h: 49, arch: 'top', type: 'canine' },
-    'T-L4': { x: 235, y: 145, w: 12, h: 33, arch: 'top', type: 'premolar' },
-    'T-L5': { x: 246, y: 151, w: 11, h: 27, arch: 'top', type: 'molar' },
-
-    'B-R5': { x: 50, y: 232, w: 9, h: 24, arch: 'bottom', type: 'molar' },
-    'B-R4': { x: 58, y: 223, w: 19, h: 36, arch: 'bottom', type: 'premolar' },
-    'B-R3': { x: 76, y: 224, w: 25, h: 46, arch: 'bottom', type: 'canine' },
-    'B-R2': { x: 101, y: 228, w: 24, h: 44, arch: 'bottom', type: 'incisor' },
-    'B-R1': { x: 125, y: 230, w: 24, h: 43, arch: 'bottom', type: 'central' },
-    'B-L1': { x: 151, y: 230, w: 24, h: 43, arch: 'bottom', type: 'central' },
-    'B-L2': { x: 175, y: 228, w: 24, h: 44, arch: 'bottom', type: 'incisor' },
-    'B-L3': { x: 199, y: 224, w: 25, h: 46, arch: 'bottom', type: 'canine' },
-    'B-L4': { x: 223, y: 223, w: 19, h: 36, arch: 'bottom', type: 'premolar' },
-    'B-L5': { x: 241, y: 232, w: 9, h: 24, arch: 'bottom', type: 'molar' },
+  const SET_3D_TEETH_TOP = {
+    'T-R3': { x: 12, y: 23, w: 34, h: 81, arch: 'top', type: 'canine' },
+    'T-R2': { x: 44, y: 34, w: 39, h: 73, arch: 'top', type: 'incisor' },
+    'T-R1': { x: 82, y: 25, w: 63, h: 90, arch: 'top', type: 'central' },
+    'T-L1': { x: 145, y: 25, w: 61, h: 90, arch: 'top', type: 'central' },
+    'T-L2': { x: 204, y: 34, w: 38, h: 72, arch: 'top', type: 'incisor' },
+    'T-L3': { x: 238, y: 22, w: 32, h: 79, arch: 'top', type: 'canine' },
   };
 
-  const getAnatomicalToothPath = (box, inset = 0) => {
+  const SET_3D_TEETH_BOTTOM = {
+    'B-R3': { x: 12, y: 60, w: 34, h: 81, arch: 'bottom', type: 'canine' },
+    'B-R2': { x: 44, y: 58, w: 39, h: 73, arch: 'bottom', type: 'incisor' },
+    'B-R1': { x: 82, y: 50, w: 63, h: 90, arch: 'bottom', type: 'central' },
+    'B-L1': { x: 145, y: 50, w: 61, h: 90, arch: 'bottom', type: 'central' },
+    'B-L2': { x: 204, y: 58, w: 38, h: 72, arch: 'bottom', type: 'incisor' },
+    'B-L3': { x: 238, y: 60, w: 32, h: 79, arch: 'bottom', type: 'canine' },
+  };
+
+  const getCrownPath3D = (box, inset = 0) => {
     const x = box.x + inset;
     const y = box.y + inset;
-    const w = Math.max(6, box.w - inset * 2);
-    const h = Math.max(8, box.h - inset * 2);
+    const w = Math.max(8, box.w - inset * 2);
+    const h = Math.max(10, box.h - inset * 2);
     const cx = x + w / 2;
     const r = x + w;
     const b = y + h;
-    const isCanine = box.type === 'canine';
 
     if (box.arch === 'top') {
-      const gumDip = inset > 0 ? 3 : 6;
-      const taper = isCanine ? w * 0.16 : w * 0.08;
-      const tipDrop = isCanine ? (inset > 0 ? 1.5 : 4) : 0;
-
+      const dome = Math.min(28, h * 0.34);
       return [
-        `M ${x + 1.5} ${y + gumDip}`,
-        `Q ${cx} ${y - gumDip * 0.45} ${r - 1.5} ${y + gumDip}`,
-        `C ${r + 0.5} ${y + h * 0.5} ${r - taper * 0.4} ${b - 4} ${r - taper} ${b - 1.5}`,
-        isCanine
-          ? `Q ${cx + w * 0.16} ${b + 1} ${cx} ${b + tipDrop} Q ${cx - w * 0.16} ${b + 1} ${x + taper} ${b - 1.5}`
-          : `Q ${cx} ${b + 2} ${x + taper} ${b - 1.5}`,
-        `C ${x + taper * 0.4} ${b - 4} ${x - 0.5} ${y + h * 0.5} ${x + 1.5} ${y + gumDip}`,
+        `M ${x + 2} ${y + dome}`,
+        `Q ${cx} ${y - dome * 0.45} ${r - 2} ${y + dome}`,
+        `C ${r + 1} ${y + h * 0.6} ${r - 2} ${b - 6} ${r - 4} ${b - 2}`,
+        `Q ${cx} ${b + 3} ${x + 4} ${b - 2}`,
+        `C ${x + 2} ${b - 6} ${x - 1} ${y + h * 0.6} ${x + 2} ${y + dome}`,
         'Z',
       ].join(' ');
     }
 
-    const gumDip = inset > 0 ? 3 : 6;
-    const taper = isCanine ? w * 0.14 : w * 0.07;
-
+    const dome = Math.min(28, h * 0.34);
     return [
-      `M ${x + taper} ${y + 1.5}`,
-      `Q ${cx} ${y - 1.5} ${r - taper} ${y + 1.5}`,
-      `C ${r - taper * 0.4} ${y + 5} ${r + 0.5} ${y + h * 0.5} ${r - 1.5} ${b - gumDip}`,
-      `Q ${cx} ${b + gumDip * 0.45} ${x + 1.5} ${b - gumDip}`,
-      `C ${x - 0.5} ${y + h * 0.5} ${x + taper * 0.4} ${y + 5} ${x + taper} ${y + 1.5}`,
+      `M ${x + 4} ${y + 2}`,
+      `Q ${cx} ${y - 3} ${r - 4} ${y + 2}`,
+      `C ${r - 2} ${y + 6} ${r + 1} ${y + h * 0.4} ${r - 2} ${b - dome}`,
+      `Q ${cx} ${b + dome * 0.45} ${x + 2} ${b - dome}`,
+      `C ${x - 1} ${y + h * 0.4} ${x + 2} ${y + 6} ${x + 4} ${y + 2}`,
       'Z',
     ].join(' ');
   };
 
-  const renderToothSvg = (tooth) => {
-    const box = PHOTO_TOOTH_MAP[tooth.id];
+  const getMetalImageFilter = () => {
+    if (pricing.metal.tone === 'White') {
+      return 'saturate(0.06) brightness(1.12) contrast(1.06)';
+    }
+    if (pricing.metal.tone === 'Rose') {
+      return 'hue-rotate(-24deg) saturate(1.45) brightness(0.98)';
+    }
+    if (pricing.metal.id.startsWith('22ct')) {
+      return 'saturate(1.55) contrast(1.06) brightness(0.96)';
+    }
+    if (pricing.metal.id.startsWith('18ct')) {
+      return 'saturate(1.28) contrast(1.03)';
+    }
+    if (pricing.metal.id.startsWith('9ct')) {
+      return 'saturate(0.85) brightness(1.02)';
+    }
+    return 'saturate(1.1)';
+  };
+
+  const handleStageMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rx: Number((-ny * 14).toFixed(2)),
+      ry: Number((nx * 18).toFixed(2)),
+    });
+  };
+
+  const renderToothOverlay3D = (tooth, mapObj) => {
+    const box = mapObj[tooth.id];
     if (!box) return null;
 
     const isSelected = selectedTeeth.includes(tooth.id);
@@ -221,9 +238,8 @@ export default function GrillzBuilderPage() {
     const isIced =
       isSelected && (styleId === 'iced-out' || pricing.stone.id !== 'none');
 
-    const outerPath = getAnatomicalToothPath(box, 0);
-    const innerPath = getAnatomicalToothPath(box, 3.8);
-    const isYellowOrRose = pricing.metal.tone === 'Yellow' || pricing.metal.tone === 'Rose';
+    const outerPath = getCrownPath3D(box, 0);
+    const innerPath = getCrownPath3D(box, 5.5);
 
     return (
       <g
@@ -245,85 +261,77 @@ export default function GrillzBuilderPage() {
         }}
         style={{ cursor: 'pointer', outline: 'none' }}
       >
-        {/* Unselected teeth get a subtle dark mask so selected grillz pop */}
         <path
           d={outerPath}
           fill={
             isSelected
-              ? isYellowOrRose
-                ? pricing.metal.previewFill
-                : 'rgba(255, 255, 255, 0.14)'
+              ? 'rgba(255, 255, 255, 0.01)'
               : isHovered
-                ? 'rgba(207, 167, 94, 0.28)'
-                : 'rgba(6, 6, 6, 0.64)'
+                ? 'rgba(228, 217, 177, 0.25)'
+                : 'rgba(8, 8, 12, 0.78)'
           }
-          fillOpacity={isSelected && isYellowOrRose ? 0.62 : 1}
-          style={isSelected && isYellowOrRose ? { mixBlendMode: 'color' } : undefined}
           stroke={
             isHovered
-              ? '#ffffff'
+              ? '#fffdf8'
               : isSelected
-                ? pricing.metal.previewFill
-                : 'rgba(207, 167, 94, 0.22)'
+                ? 'rgba(228, 217, 177, 0.55)'
+                : 'rgba(228, 217, 177, 0.16)'
           }
-          strokeWidth={isHovered ? 1.8 : isSelected ? 1.4 : 0.6}
+          strokeWidth={isHovered ? 1.8 : isSelected ? 0.9 : 0.6}
         />
 
-        {/* Open-face cutout window */}
         {isOpenFace && (
           <path
             d={innerPath}
-            fill="rgba(245, 239, 228, 0.86)"
+            fill="rgba(248, 244, 236, 0.9)"
             stroke={pricing.metal.previewStroke}
-            strokeWidth={1.1}
+            strokeWidth={1.3}
           />
         )}
 
-        {/* Deep-cut horizontal bar */}
         {isDeepCut && (
           <line
-            x1={box.x + 2}
+            x1={box.x + 3}
             y1={box.y + box.h / 2}
-            x2={box.x + box.w - 2}
+            x2={box.x + box.w - 3}
             y2={box.y + box.h / 2}
-            stroke="#111111"
-            strokeOpacity={0.75}
-            strokeWidth={2}
+            stroke="#0b0b0e"
+            strokeOpacity={0.82}
+            strokeWidth={3}
           />
         )}
 
-        {/* Diamond-cut facets */}
         {isDiamondCut && (
           <>
             <line
-              x1={box.x + 4}
-              y1={box.y + 6}
-              x2={box.x + box.w - 4}
-              y2={box.y + box.h - 6}
+              x1={box.x + 7}
+              y1={box.y + 12}
+              x2={box.x + box.w - 7}
+              y2={box.y + box.h - 12}
               stroke="#ffffff"
-              strokeWidth={1}
-              strokeOpacity={0.8}
+              strokeWidth={1.3}
+              strokeOpacity={0.82}
             />
             <line
-              x1={box.x + box.w - 4}
-              y1={box.y + 6}
-              x2={box.x + 4}
-              y2={box.y + box.h - 6}
+              x1={box.x + box.w - 7}
+              y1={box.y + 12}
+              x2={box.x + 7}
+              y2={box.y + box.h - 12}
               stroke="#ffffff"
-              strokeWidth={1}
-              strokeOpacity={0.8}
+              strokeWidth={1.3}
+              strokeOpacity={0.82}
             />
           </>
         )}
 
-        {/* Iced-out VVS diamond pavé */}
         {isIced && !isOpenFace && (
           <>
-            <circle cx={box.x + box.w * 0.34} cy={box.y + box.h * 0.32} r={1.6} fill="#ffffff" />
-            <circle cx={box.x + box.w * 0.66} cy={box.y + box.h * 0.32} r={1.6} fill="#ffffff" />
-            <circle cx={box.x + box.w * 0.5} cy={box.y + box.h * 0.5} r={1.9} fill="#ffffff" />
-            <circle cx={box.x + box.w * 0.34} cy={box.y + box.h * 0.68} r={1.6} fill="#ffffff" />
-            <circle cx={box.x + box.w * 0.66} cy={box.y + box.h * 0.68} r={1.6} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.35} cy={box.y + box.h * 0.32} r={2.2} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.65} cy={box.y + box.h * 0.32} r={2.2} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.5} cy={box.y + box.h * 0.48} r={2.6} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.35} cy={box.y + box.h * 0.66} r={2.2} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.65} cy={box.y + box.h * 0.66} r={2.2} fill="#ffffff" />
+            <circle cx={box.x + box.w * 0.5} cy={box.y + box.h * 0.8} r={2.1} fill="#ffffff" />
           </>
         )}
       </g>
@@ -367,89 +375,116 @@ export default function GrillzBuilderPage() {
                 </div>
               </div>
 
-              {/* Photorealistic Dental Mould + Interactive SVG Overlay */}
+              {/* 3D Interactive Grillz Stage */}
               <div className="svg-arch-wrapper">
                 <div
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    aspectRatio: '3 / 4',
-                    borderRadius: '6px',
-                    overflow: 'hidden',
-                    backgroundColor: '#0a0a0a',
-                  }}
+                  className="grillz-3d-stage"
+                  onMouseMove={handleStageMouseMove}
+                  onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
                 >
-                  <img
-                    src="/media/grillz-mould-preview.jpg"
-                    alt="22 KARATS Custom Grillz on Dental Mould"
+                  <div
+                    className={`grillz-3d-card ${motion3D ? 'grillz-3d-float' : ''}`}
                     style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
-                      userSelect: 'none',
+                      transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
                     }}
-                  />
-                  <svg
-                    viewBox="0 0 300 400"
-                    className="svg-arch-diagram"
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      width: '100%',
-                      height: '100%',
-                    }}
-                    role="group"
-                    aria-label="Interactive Upper and Lower Dental Arch"
                   >
-                    <text
-                      x="150"
-                      y="32"
-                      textAnchor="middle"
-                      fontSize="9"
-                      letterSpacing="2.2"
-                      fill="#e5c787"
-                    >
-                      UPPER ARCH (TOP TEETH)
-                    </text>
+                    {/* Specular 3D Gold Sheen Sweep */}
+                    {motion3D && <div className="grillz-3d-sheen" aria-hidden="true" />}
 
-                    {TOP_TEETH.map(renderToothSvg)}
-                    {BOTTOM_TEETH.map(renderToothSvg)}
+                    {/* UPPER ARCH 3D SET */}
+                    <div className="grillz-arch-box">
+                      <span className="grillz-arch-tag">UPPER ARCH</span>
+                      <img
+                        src="/media/grillz-3d-set.jpg"
+                        alt="22 KARATS 3D Top Grillz Set"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
+                          filter: getMetalImageFilter(),
+                          transition: 'filter 0.35s ease',
+                        }}
+                      />
+                      <svg
+                        viewBox="0 0 300 180"
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          width: '100%',
+                          height: '100%',
+                        }}
+                        role="group"
+                        aria-label="Interactive Upper Grillz Teeth"
+                      >
+                        {TOP_TEETH.map((t) => renderToothOverlay3D(t, SET_3D_TEETH_TOP))}
+                      </svg>
+                    </div>
 
-                    <text
-                      x="150"
-                      y="378"
-                      textAnchor="middle"
-                      fontSize="9"
-                      letterSpacing="2.2"
-                      fill="#e5c787"
-                    >
-                      LOWER ARCH (BOTTOM TEETH)
-                    </text>
-                  </svg>
+                    {/* LOWER ARCH 3D SET (Mirrored 3D Set) */}
+                    <div className="grillz-arch-box" style={{ marginTop: '0.5rem' }}>
+                      <span className="grillz-arch-tag">LOWER ARCH</span>
+                      <img
+                        src="/media/grillz-3d-set.jpg"
+                        alt="22 KARATS 3D Bottom Grillz Set"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
+                          transform: 'scaleY(-1)',
+                          filter: getMetalImageFilter(),
+                          transition: 'filter 0.35s ease',
+                        }}
+                      />
+                      <svg
+                        viewBox="0 0 300 180"
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          width: '100%',
+                          height: '100%',
+                        }}
+                        role="group"
+                        aria-label="Interactive Lower Grillz Teeth"
+                      >
+                        {BOTTOM_TEETH.map((t) => renderToothOverlay3D(t, SET_3D_TEETH_BOTTOM))}
+                      </svg>
+                    </div>
+                  </div>
                 </div>
+
                 <div
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     gap: '0.5rem',
-                    marginTop: '0.5rem',
+                    marginTop: '0.6rem',
                     flexWrap: 'wrap',
                   }}
                 >
                   <p className="svg-hint" style={{ marginTop: 0, textAlign: 'left' }}>
                     {hoveredToothId
                       ? `${[...TOP_TEETH, ...BOTTOM_TEETH].find((t) => t.id === hoveredToothId)?.name} (${selectedTeeth.includes(hoveredToothId) ? 'Selected' : 'Click to add'})`
-                      : `Tap any tooth on the mould • ${selectedTeeth.length}/20 selected`}
+                      : `Move cursor for 3D angle • Tap any tooth (${selectedTeeth.length} selected)`}
                   </p>
-                  <button
-                    type="button"
-                    className={`mini-filter-pill ${mirrorSymmetry ? 'active' : ''}`}
-                    onClick={() => setMirrorSymmetry((prev) => !prev)}
-                  >
-                    Mirror L ↔ R: {mirrorSymmetry ? 'ON' : 'OFF'}
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className={`mini-filter-pill ${motion3D ? 'active' : ''}`}
+                      onClick={() => setMotion3D((prev) => !prev)}
+                    >
+                      3D Motion: {motion3D ? 'ON' : 'OFF'}
+                    </button>
+                    <button
+                      type="button"
+                      className={`mini-filter-pill ${mirrorSymmetry ? 'active' : ''}`}
+                      onClick={() => setMirrorSymmetry((prev) => !prev)}
+                    >
+                      Mirror L ↔ R: {mirrorSymmetry ? 'ON' : 'OFF'}
+                    </button>
+                  </div>
                 </div>
               </div>
 

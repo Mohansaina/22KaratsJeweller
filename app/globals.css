@@ -2781,3 +2781,89 @@ body,
   font-family: var(--font-serif);
   color: #fffdf8 !important;
 }
+
+
+/* ==================== 3D GRILLZ STAGE & ANIMATION ==================== */
+.grillz-3d-stage {
+  perspective: 1100px;
+  padding: 0.35rem;
+}
+
+.grillz-3d-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+
+@keyframes grillzFloat3D {
+  0%,
+  100% {
+    transform: translateY(0px) rotateX(2deg) rotateY(-3deg);
+  }
+  50% {
+    transform: translateY(-5px) rotateX(-2deg) rotateY(3deg);
+  }
+}
+
+.grillz-3d-float {
+  animation: grillzFloat3D 6s ease-in-out infinite;
+}
+
+.grillz-3d-stage:hover .grillz-3d-float {
+  animation: none;
+}
+
+.grillz-3d-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 253, 248, 0.12) 45%,
+    rgba(228, 217, 177, 0.22) 50%,
+    rgba(255, 253, 248, 0.12) 55%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  mix-blend-mode: screen;
+  border-radius: 6px;
+  animation: goldSheenSweep 4.5s ease-in-out infinite;
+}
+
+@keyframes goldSheenSweep {
+  0% {
+    background-position: 140% 0%;
+  }
+  100% {
+    background-position: -80% 0%;
+  }
+}
+
+.grillz-arch-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #050507;
+  border: 1px solid rgba(228, 217, 177, 0.2);
+}
+
+.grillz-arch-tag {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.55rem;
+  z-index: 4;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #e4d9b1;
+  background: rgba(15, 15, 20, 0.78);
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 217, 177, 0.28);
+  pointer-events: none;
+}

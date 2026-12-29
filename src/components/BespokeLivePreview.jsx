@@ -30,18 +30,18 @@ const RING_STUDIO_PHOTOS = {
 };
 
 const WEDDING_STUDIO_PHOTOS = {
-  'classic-court': '/humpimages/841343191_122211165542455623_5771646781729668246_n.jpg',
-  'half-eternity': '/22karats/756609845_17895985704557179_2477068089026735004_n.jpg',
-  'full-eternity': '/22karats/756609845_17895985704557179_2477068089026735004_n.jpg',
-  'baguette-round': '/humpimages/838091279_122211167696455623_5831900020227386665_n.jpg',
-  'flat-bevel': '/humpimages/841343191_122211165542455623_5771646781729668246_n.jpg',
+  'classic-court': '/media/wedding-classic-court.png',
+  'half-eternity': '/media/wedding-half-eternity.png',
+  'full-eternity': '/media/wedding-full-eternity.png',
+  'baguette-round': '/media/wedding-full-eternity.png',
+  'flat-bevel': '/media/wedding-classic-court.png',
 };
 
 const EARRING_STUDIO_PHOTOS = {
-  'solitaire-studs': '/humpimages/854416437_122212525334455623_361785841788123857_n.jpg',
-  'halo-studs': '/humpimages/936119237_122218754306455623_5259119137636451239_n.jpg',
-  'huggie-hoops': '/humpimages/855110226_122212664498455623_242799398852865322_n.jpg',
-  'drop-earrings': '/humpimages/855759796_122212664714455623_1788944467392565625_n.jpg',
+  'solitaire-studs': '/media/earrings-solitaire-studs.png',
+  'halo-studs': '/media/earrings-halo-studs.png',
+  'huggie-hoops': '/media/earrings-huggie-hoops.png',
+  'drop-earrings': '/media/earrings-halo-studs.png',
 };
 
 export default function BespokeLivePreview({
@@ -138,12 +138,28 @@ export default function BespokeLivePreview({
             )}
           </div>
         ) : (
-          <img
-            key={styleId}
-            src={EARRING_STUDIO_PHOTOS[styleId] || EARRING_STUDIO_PHOTOS['solitaire-studs']}
-            alt={`22 KARATS Custom ${styleId}`}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-          />
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            <img
+              key={styleId}
+              src={EARRING_STUDIO_PHOTOS[styleId] || EARRING_STUDIO_PHOTOS['solitaire-studs']}
+              alt={`22 KARATS Custom ${styleId}`}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+            {(isYellow || isRose) && (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: isYellow
+                    ? 'rgba(229, 188, 91, 0.48)'
+                    : 'rgba(224, 155, 130, 0.48)',
+                  mixBlendMode: 'color',
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+          </div>
         )}
       </div>
     </div>

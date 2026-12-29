@@ -283,7 +283,7 @@ export default function HomePage() {
               <div className="experience-media">
                 <MediaRenderer
                   mediaType="image"
-                  src="/22karats/756609845_17895985704557179_2477068089026735004_n.jpg"
+                  src="/media/wedding-full-eternity.png"
                   alt="Custom Wedding Bands"
                 />
                 <span className="experience-eyebrow">Custom Made</span>
@@ -304,7 +304,7 @@ export default function HomePage() {
               <div className="experience-media">
                 <MediaRenderer
                   mediaType="image"
-                  src="/humpimages/855110226_122212664498455623_242799398852865322_n.jpg"
+                  src="/media/earrings-halo-studs.png"
                   alt="Custom Earrings"
                 />
                 <span className="experience-eyebrow">Custom Made</span>
